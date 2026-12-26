@@ -1,0 +1,2728 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="firebase-sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>SanPay Hub — Edisi Natal &amp; Admin Simulasi</title>
+<style>
+  :root {
+    --red-deep: #52090c;
+    --red-main: #821417;
+    --red-mid: #a31f21;
+    --red-soft: #fdf0ef;
+    --cream-bg: #faf4e8;
+    --cream-box: #f7f0df;
+    --cream-line: #ece0c4;
+    --gold: #d9a94e;
+    --gold-soft: #f0dfbe;
+    --pine: #0e6f49;
+    --pine-dark: #0a4f34;
+    --pine-soft: #e8f5ee;
+    --navy-ico: #26488a;
+    --ink: #2b1d17;
+    --ink-muted: #786961;
+    --white: #ffffff;
+    --warn: #b36b12;
+    --warn-soft: #fcf1df;
+    --shadow-card: 0 10px 26px rgba(92, 22, 14, 0.13);
+    --shadow-sm: 0 3px 10px rgba(70, 30, 15, 0.08);
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: #231110;
+    font-family: var(--font);
+    color: var(--ink);
+    display: flex;
+    justify-content: center;
+  }
+
+  .app-shell {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    min-height: 100dvh;
+    background: var(--cream-bg);
+    box-shadow: 0 0 42px rgba(0, 0, 0, 0.55);
+    overflow-x: hidden;
+    padding-bottom: 84px;
+  }
+
+  .app-shell.no-nav {
+    padding-bottom: 28px;
+  }
+
+  .hidden { display: none !important; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* ===== AUTH SCREEN (LOGIN & DAFTAR) ===== */
+  .auth-screen {
+    min-height: 100dvh;
+    background:
+      radial-gradient(circle at 80% 12%, rgba(255, 200, 118, 0.22), transparent 36%),
+      linear-gradient(180deg, #52090c 0%, #7d1316 42%, #faf4e8 42.1%, #faf4e8 100%);
+    padding: 26px 16px 32px;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+  }
+
+  .auth-brand {
+    color: #fff;
+    text-align: center;
+    padding: 16px 8px 22px;
+    position: relative;
+    z-index: 2;
+  }
+
+  .auth-logo-circle {
+    width: 62px;
+    height: 62px;
+    margin: 0 auto 10px;
+    border-radius: 18px;
+    background: linear-gradient(160deg, #0e7b50, #094a30);
+    border: 2.5px solid #f7ecd2;
+    box-shadow: 0 8px 18px rgba(0, 0, 0, 0.28);
+    display: grid;
+    place-items: center;
+  }
+
+  .auth-brand h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+
+  .auth-brand p {
+    margin: 5px 0 0;
+    font-size: 12.5px;
+    color: #fde9d6;
+  }
+
+  .auth-card {
+    position: relative;
+    z-index: 3;
+    background: #fff;
+    border: 1px solid var(--gold-soft);
+    border-radius: 22px;
+    padding: 18px 16px 20px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .auth-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--cream-box);
+    border: 1px solid var(--cream-line);
+    border-radius: 12px;
+    padding: 4px;
+    gap: 4px;
+    margin-bottom: 16px;
+  }
+
+  .auth-tab {
+    border: none;
+    background: transparent;
+    padding: 9px 10px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--ink-muted);
+    cursor: pointer;
+    transition: background 0.16s, color 0.16s;
+  }
+
+  .auth-tab.active {
+    background: linear-gradient(180deg, var(--red-mid), var(--red-main));
+    color: #fff;
+    box-shadow: 0 3px 8px rgba(130, 20, 23, 0.24);
+  }
+
+  .pw-wrap {
+    position: relative;
+  }
+
+  .pw-toggle {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: transparent;
+    border: none;
+    color: var(--ink-muted);
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 6px;
+  }
+
+  .demo-hint {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: var(--cream-box);
+    border: 1px solid var(--cream-line);
+    font-size: 11.5px;
+    color: #5c4b42;
+    line-height: 1.5;
+  }
+
+  .demo-quick-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .err-inline {
+    background: #fdecec;
+    border: 1px solid #efb4b6;
+    color: #9e1a1f;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 8px 10px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+  }
+
+  /* ===== HEADER NATAL ===== */
+  .hero-header {
+    position: relative;
+    padding: 28px 16px 76px;
+    background:
+      radial-gradient(circle at 82% 24%, rgba(255, 200, 120, 0.2), transparent 36%),
+      linear-gradient(180deg, #52090c 0%, #781214 55%, #991d1d 100%);
+    color: #fff;
+    border-bottom-left-radius: 30px;
+    border-bottom-right-radius: 30px;
+    overflow: hidden;
+  }
+
+  .string-lights {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 22px;
+    pointer-events: none;
+  }
+
+  .snowflake-deco {
+    position: absolute;
+    pointer-events: none;
+    opacity: 0.14;
+  }
+
+  .header-top-row {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .greet-line {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.5px;
+    color: #fde9d6;
+    margin-bottom: 6px;
+  }
+
+  .online-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #3be066;
+    box-shadow: 0 0 0 2px rgba(59, 224, 102, 0.25);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .online-dot.offline { background: #a59d96; box-shadow: none; }
+  .online-dot.blocked { background: #ef4444; box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.28); }
+
+  .profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    color: #fff;
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .avatar-ring {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 2.5px solid #fff;
+    background: #d8d8d8;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  }
+
+  .user-name-txt {
+    font-size: 19px;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    line-height: 1.15;
+  }
+
+  .hdr-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+  }
+
+  .circle-hdr-btn {
+    position: relative;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 228, 185, 0.28);
+    background: rgba(255, 215, 160, 0.18);
+    color: #fff5e2;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+
+  .circle-hdr-btn:active { transform: scale(0.93); }
+
+  .notif-badge-dot {
+    position: absolute;
+    top: 7px;
+    right: 8px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #ffd15c;
+    border: 1px solid #781214;
+  }
+
+  .countdown-pill {
+    position: relative;
+    z-index: 2;
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: rgba(42, 6, 7, 0.44);
+    border: 1px solid rgba(255, 212, 128, 0.42);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #ffecc7;
+  }
+
+  /* ===== BLOCKED BANNER ===== */
+  .blocked-banner {
+    margin: 12px 14px 0;
+    padding: 10px 12px;
+    border-radius: 12px;
+    background: #fdecec;
+    border: 1px solid #efb4b6;
+    color: #8f1a1e;
+    font-size: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .blocked-banner strong { display: block; font-size: 12.5px; margin-bottom: 1px; }
+
+  /* ===== BALANCE CARD ===== */
+  .balance-card-wrap {
+    position: relative;
+    z-index: 4;
+    padding: 0 14px;
+    margin-top: -54px;
+  }
+
+  .balance-card {
+    position: relative;
+    background: linear-gradient(180deg, #ffffff 0%, #fefaf2 100%);
+    border: 1px solid var(--gold-soft);
+    border-radius: 22px;
+    padding: 18px 16px 16px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .edition-badge {
+    position: absolute;
+    top: -12px;
+    right: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #128557, #0b5d3c);
+    border: 2px solid #f7f2e5;
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 4px 10px rgba(10, 79, 52, 0.25);
+  }
+
+  .bal-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 6px;
+    gap: 8px;
+  }
+
+  .bal-label {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: #827167;
+    text-transform: uppercase;
+  }
+
+  .poin-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #8b1316, #650b0d);
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: none;
+    box-shadow: 0 3px 8px rgba(101, 11, 13, 0.25);
+    cursor: pointer;
+  }
+
+  .bal-value-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 2px 0 14px;
+  }
+
+  .bal-amount {
+    font-size: 31px;
+    font-weight: 800;
+    color: #610d10;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+  }
+
+  .mini-ico-btn {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--cream-line);
+    background: #fbf4e4;
+    color: #7c5619;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    padding: 0;
+  }
+  .mini-ico-btn:active { transform: scale(0.9); }
+  .mini-ico-btn.spin svg { animation: spinOnce 0.5s linear; }
+  @keyframes spinOnce { to { transform: rotate(360deg); } }
+
+  .saving-strip {
+    background: var(--cream-box);
+    border: 1px solid var(--cream-line);
+    border-radius: 13px;
+    padding: 11px 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .saving-strip small {
+    display: block;
+    font-size: 11.5px;
+    color: #7b6b62;
+    margin-bottom: 2px;
+  }
+
+  .saving-strip .sv-val {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--red-main);
+  }
+
+  .member-right { text-align: right; }
+
+  .member-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--pine-dark);
+  }
+
+  .quick-actions {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+
+  .qa-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .qa-box {
+    width: 50px;
+    height: 50px;
+    border-radius: 15px;
+    background: #fff;
+    border: 1px solid var(--gold-soft);
+    display: grid;
+    place-items: center;
+    color: var(--navy-ico);
+    box-shadow: 0 3px 8px rgba(120, 82, 24, 0.08);
+    transition: transform 0.12s;
+  }
+  .qa-btn:active .qa-box { transform: scale(0.92); }
+  .qa-btn span {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #3a2a24;
+    white-space: nowrap;
+  }
+
+  /* ===== INFO MARQUEE ===== */
+  .info-bar-wrap { padding: 14px 14px 0; }
+  .info-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid #ede2cb;
+    border-radius: 999px;
+    padding: 5px 12px 5px 6px;
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .info-pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #117c52, #0b5739);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+  .marquee-viewport {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    height: 20px;
+    display: flex;
+    align-items: center;
+  }
+  .marquee-content {
+    white-space: nowrap;
+    display: inline-block;
+    padding-left: 100%;
+    font-size: 12px;
+    font-weight: 600;
+    color: #3e2f28;
+    animation: slideText 18s linear infinite;
+  }
+  @keyframes slideText {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  /* ===== SECTIONS & CARDS ===== */
+  .section { padding: 16px 14px 0; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 10px;
+  }
+  .section-head h2 { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); }
+
+  .chip-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--pine-soft);
+    border: 1px solid #c3e4d2;
+    color: var(--pine-dark);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .chip-tag.red { background: var(--red-soft); border-color: #ecc1c2; color: var(--red-main); }
+  .chip-tag.muted { background: #efeae2; border-color: #dfd6c7; color: #6b5f58; }
+
+  .games-stack { display: flex; flex-direction: column; gap: 10px; }
+  .game-card {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #fff;
+    border: 1px solid var(--gold-soft);
+    border-radius: 16px;
+    padding: 11px 12px;
+    box-shadow: var(--shadow-sm);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    transition: transform 0.12s;
+  }
+  .game-card:active { transform: scale(0.985); }
+
+  .game-emblem {
+    width: 54px;
+    height: 54px;
+    border-radius: 14px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    border: 1.5px solid rgba(255, 224, 140, 0.72);
+    box-shadow: inset 0 1px 4px rgba(255, 255, 255, 0.25);
+  }
+  .game-emblem.mahjong { background: linear-gradient(150deg, #1b6b3a, #0e4021); }
+  .game-emblem.koboy { background: linear-gradient(150deg, #8c4a1d, #4b230b); }
+  .game-emblem.bandit { background: linear-gradient(150deg, #641e4d, #2d0c24); }
+
+  .game-meta { flex: 1; min-width: 0; }
+  .game-title { font-size: 14.5px; font-weight: 800; color: var(--ink); margin-bottom: 2px; }
+  .game-sub { font-size: 11.5px; color: var(--ink-muted); margin-bottom: 5px; }
+  .game-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+
+  .mini-pill {
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: var(--cream-box);
+    color: #5c483d;
+    border: 1px solid var(--cream-line);
+  }
+  .mini-pill.rtp { background: var(--pine-soft); color: var(--pine-dark); border-color: #c2e3d0; }
+
+  .play-btn-pill {
+    padding: 7px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--red-mid), var(--red-main));
+    color: #fff;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: none;
+    flex-shrink: 0;
+    box-shadow: 0 3px 8px rgba(130, 20, 23, 0.25);
+  }
+
+  .card {
+    background: #fff;
+    border: 1px solid #ede2cb;
+    border-radius: 16px;
+    padding: 13px 14px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 10px;
+  }
+
+  .tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid #f2ead9;
+  }
+  .tx-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .tx-item:first-child { padding-top: 0; }
+  .tx-left { min-width: 0; }
+  .tx-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .tx-sub { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+  .tx-amt { font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .tx-amt.plus { color: var(--pine); }
+  .tx-amt.minus { color: var(--red-main); }
+
+  /* ===== BOTTOM NAV ===== */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 440px;
+    height: 68px;
+    background: #fff;
+    border-top: 1px solid #ece1cb;
+    box-shadow: 0 -6px 20px rgba(70, 30, 12, 0.08);
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    align-items: center;
+    z-index: 40;
+    padding: 0 4px 4px;
+  }
+
+  .nav-btn {
+    background: transparent;
+    border: none;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    color: #8c8077;
+    font-size: 10.5px;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 6px 0;
+  }
+  .nav-btn.active { color: var(--red-main); font-weight: 800; }
+
+  .qris-slot { position: relative; display: flex; justify-content: center; height: 100%; }
+  .qris-fab {
+    position: absolute;
+    top: -18px;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    border: 3.5px solid #f7ecd2;
+    background: linear-gradient(180deg, #a61e20 0%, #6f0d10 100%);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(111, 13, 16, 0.36);
+    padding: 0;
+  }
+  .qris-fab:active { transform: scale(0.94); }
+  .qris-fab span { font-size: 9px; font-weight: 800; letter-spacing: 0.04em; }
+
+  /* ===== SUB TOPBAR & BUTTONS ===== */
+  .sub-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    padding: 16px 16px 14px;
+    background: linear-gradient(180deg, #5d0c0f 0%, #821417 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    box-shadow: 0 4px 14px rgba(70, 12, 12, 0.2);
+  }
+  .sub-topbar h1 { margin: 0; font-size: 16.5px; font-weight: 800; }
+  .sub-topbar small { display: block; font-size: 11px; color: #f6dec6; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    border-radius: 10px;
+    border: 1px solid var(--cream-line);
+    background: #fff;
+    color: var(--ink);
+    padding: 9px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn:active { transform: scale(0.96); }
+  .btn.primary { background: linear-gradient(180deg, var(--red-mid), var(--red-main)); border-color: var(--red-main); color: #fff; }
+  .btn.pine { background: linear-gradient(180deg, #128557, #0b5d3c); border-color: #0b5d3c; color: #fff; }
+  .btn.gold { background: linear-gradient(180deg, #e5b75a, #c79029); border-color: #b7811f; color: #2b1804; }
+  .btn.danger { background: #fdecec; border-color: #eab4b6; color: #9e1a1f; }
+  .btn.sm { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+  .btn.full { width: 100%; }
+  .btn.ghost-light { background: rgba(255, 230, 195, 0.16); border-color: rgba(255, 230, 195, 0.3); color: #fff; }
+
+  .chips-row { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
+  .chips-row::-webkit-scrollbar { display: none; }
+  .filter-chip {
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid #e4d7bd;
+    background: #fff;
+    color: var(--ink-muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .filter-chip.active { background: var(--red-main); border-color: var(--red-main); color: #fff; }
+
+  /* ===== ADMIN & FORMS ===== */
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  .kpi-box { background: #fff; border: 1px solid var(--gold-soft); border-radius: 14px; padding: 11px 12px; box-shadow: var(--shadow-sm); }
+  .kpi-box small { display: block; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; }
+  .kpi-box strong { font-size: 19px; font-weight: 800; color: var(--ink); }
+  .kpi-box.green strong { color: var(--pine); }
+  .kpi-box.red strong { color: var(--red-main); }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: flex; align-items: center; justify-content: space-between; font-size: 12px; font-weight: 700; color: #4f3f38; margin-bottom: 4px; }
+  .input, .select, .textarea {
+    width: 100%;
+    padding: 10px 11px;
+    border: 1px solid #dfd3ba;
+    border-radius: 10px;
+    background: #fdfaf3;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13px;
+  }
+  .input:focus, .select:focus, .textarea:focus { outline: 2px solid rgba(130, 20, 23, 0.16); border-color: var(--red-main); }
+  input[type="range"] { width: 100%; accent-color: var(--red-main); cursor: pointer; }
+
+  .rtp-row { padding: 9px 0; border-bottom: 1px solid #f2ead9; }
+  .rtp-row:last-child { border-bottom: none; padding-bottom: 0; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 12.5px; font-weight: 600; }
+  .switch {
+    position: relative; width: 44px; height: 24px; border-radius: 999px;
+    background: #d5ccc0; border: none; cursor: pointer; flex-shrink: 0; padding: 0; transition: background 0.18s;
+  }
+  .switch::after {
+    content: ""; position: absolute; top: 3px; left: 3px; width: 18px; height: 18px;
+    border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,0.25); transition: transform 0.18s;
+  }
+  .switch.on { background: var(--pine); }
+  .switch.on::after { transform: translateX(20px); }
+
+  .player-card { padding: 11px 0; border-bottom: 1px solid #f2ead9; }
+  .player-card:last-child { border-bottom: none; padding-bottom: 0; }
+  .player-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+  .player-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
+  .pl-avatar {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--cream-box);
+    border: 1.5px solid var(--gold-soft); display: grid; place-items: center;
+    font-size: 13px; font-weight: 800; color: var(--red-main); flex-shrink: 0;
+  }
+  .pl-name { font-size: 13px; font-weight: 800; color: var(--ink); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .pl-meta { font-size: 11px; color: var(--ink-muted); margin-top: 1px; }
+  .pl-right { text-align: right; flex-shrink: 0; }
+  .pl-bal { font-size: 13px; font-weight: 800; color: var(--red-main); }
+  .pl-actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  /* ===== MODALS ===== */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(25, 10, 9, 0.62); backdrop-filter: blur(2px);
+    display: none; align-items: flex-end; justify-content: center; z-index: 90;
+  }
+  .modal-backdrop.center { align-items: center; padding: 16px; }
+  .modal-backdrop.open { display: flex; }
+
+  .modal-sheet {
+    width: 100%; max-width: 440px; max-height: 88dvh; overflow-y: auto;
+    background: #fff; border-top-left-radius: 22px; border-top-right-radius: 22px;
+    padding: 18px 16px 22px; box-shadow: 0 -10px 30px rgba(0,0,0,0.25);
+  }
+  .modal-backdrop.center .modal-sheet { max-width: 360px; border-radius: 20px; }
+
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid #f0e6d2;
+  }
+  .modal-head h3 { margin: 0; font-size: 15.5px; font-weight: 800; color: var(--ink); }
+  .close-x {
+    width: 30px; height: 30px; border-radius: 50%; border: 1px solid #e6dac2;
+    background: var(--cream-box); color: var(--ink); font-size: 17px; font-weight: 700;
+    cursor: pointer; display: grid; place-items: center; line-height: 1;
+  }
+
+  .preset-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
+  .qr-box { width: 178px; height: 178px; margin: 6px auto 12px; border: 1.5px solid var(--gold-soft); border-radius: 16px; background: #fff; padding: 12px; display: grid; place-items: center; }
+
+  .note-box {
+    background: var(--cream-box); border: 1px solid var(--cream-line); border-radius: 10px;
+    padding: 9px 11px; font-size: 11.5px; color: #5c4b42; line-height: 1.45; margin-bottom: 10px;
+  }
+
+  .toast {
+    position: fixed; top: 18px; left: 50%; transform: translateX(-50%); max-width: 90%;
+    background: #2b1412; color: #ffefd2; border: 1px solid var(--gold); border-radius: 999px;
+    padding: 7px 14px; font-size: 12px; font-weight: 700; z-index: 150; opacity: 0; pointer-events: none;
+    transition: opacity 0.2s; text-align: center;
+  }
+  .toast.show { opacity: 1; }
+
+  .prof-hero {
+    display: flex; align-items: center; gap: 12px; padding: 12px; border-radius: 14px;
+    background: linear-gradient(135deg, #7f1316, #570a0d); color: #fff; margin-bottom: 12px;
+  }
+  .prof-hero .avatar-ring { width: 48px; height: 48px; }
+  .prof-row { display: flex; align-items: center; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #f2ead9; font-size: 13px; }
+  .prof-row:last-child { border-bottom: none; }
+
+  /* ===== FULL LAYAR (INDEX & ADMIN) ===== */
+  html, body {
+    display: block;
+    width: 100%;
+    background: var(--cream-bg);
+    overflow-x: hidden;
+  }
+  .app-shell {
+    width: 100%;
+    max-width: none;
+    min-height: 100dvh;
+    box-shadow: none;
+    padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+  }
+  .app-shell.no-nav {
+    padding-bottom: max(28px, env(safe-area-inset-bottom, 0px));
+  }
+  .auth-screen {
+    width: 100%;
+    padding-top: max(26px, env(safe-area-inset-top, 0px));
+    padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .hero-header {
+    padding-top: max(28px, env(safe-area-inset-top, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .sub-topbar {
+    padding-top: max(16px, env(safe-area-inset-top, 0px));
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+  .section {
+    padding-left: max(14px, env(safe-area-inset-left, 0px));
+    padding-right: max(14px, env(safe-area-inset-right, 0px));
+  }
+  .bottom-nav {
+    left: 0;
+    right: 0;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    height: calc(68px + env(safe-area-inset-bottom, 0px));
+    padding-bottom: max(4px, env(safe-area-inset-bottom, 0px));
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: none;
+    padding-bottom: max(22px, env(safe-area-inset-bottom, 0px));
+  }
+  @media (min-width: 720px) {
+    .auth-card { width: 100%; max-width: 480px; margin: 0 auto; }
+    .section { padding-left: 24px; padding-right: 24px; }
+    .hero-header { padding-left: 24px; padding-right: 24px; }
+    .sub-topbar { padding-left: 24px; padding-right: 24px; }
+    #viewAdmin .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    .modal-sheet { max-width: 640px; }
+  }
+  @media (min-width: 960px) {
+    .game-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell no-nav" id="appShell">
+
+  <!-- ==================== VIEW: AUTH (LOGIN & DAFTAR AKUN) ==================== -->
+  <div id="viewAuth" class="auth-screen">
+    <svg class="string-lights" viewBox="0 0 440 24" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 4 Q110 15 220 4 T440 4" stroke="rgba(255,220,170,0.4)" stroke-width="1.2" fill="none"/>
+      <circle cx="28" cy="9" r="3" fill="#ffcf66" opacity="0.85"/>
+      <circle cx="80" cy="12" r="2.8" fill="#63d98e" opacity="0.8"/>
+      <circle cx="136" cy="11" r="3" fill="#f27a74" opacity="0.85"/>
+      <circle cx="192" cy="8" r="2.8" fill="#ffe9a6" opacity="0.9"/>
+      <circle cx="250" cy="9" r="3" fill="#ffcf66" opacity="0.85"/>
+      <circle cx="308" cy="11" r="2.8" fill="#63d98e" opacity="0.8"/>
+      <circle cx="366" cy="10" r="3" fill="#f27a74" opacity="0.85"/>
+      <circle cx="414" cy="7" r="2.8" fill="#ffe9a6" opacity="0.9"/>
+    </svg>
+
+    <div class="auth-brand">
+      <div class="auth-logo-circle">
+        <svg width="30" height="30" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+          <path d="M12 2L6.5 11h3L5.5 18h5v4h3v-4h5l-4-7h3L12 2z"/>
+        </svg>
+      </div>
+      <h1>SanPay Hub</h1>
+      <p>Dashboard Edisi Natal &bull; Simulasi Lokal</p>
+    </div>
+
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="authTabLogin" type="button">Masuk</button>
+        <button class="auth-tab" id="authTabRegister" type="button">Buat Akun</button>
+      </div>
+
+      <!-- FORM LOGIN -->
+      <form id="loginForm" autocomplete="off">
+        <div class="err-inline hidden" id="loginErr"></div>
+        <div class="field">
+          <label for="loginUsername">Username</label>
+          <input class="input" id="loginUsername" type="text" placeholder="Masukkan username" required>
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="loginPassword" type="password" placeholder="Masukkan password" style="padding-right:58px;" required>
+            <button class="pw-toggle" data-toggle-pw="loginPassword" type="button">Lihat</button>
+          </div>
+        </div>
+        <button class="btn primary full" type="submit" style="margin-top:4px;padding:11px;">Masuk ke Akun</button>
+      </form>
+
+      <!-- FORM BUAT AKUN -->
+      <form id="registerForm" class="hidden" autocomplete="off">
+        <div class="err-inline hidden" id="regErr"></div>
+        <div class="field">
+          <label for="regFullName">Nama Lengkap</label>
+          <input class="input" id="regFullName" type="text" placeholder="Contoh: ustat maji" required>
+        </div>
+        <div class="field">
+          <label for="regUsername">Username (tanpa spasi)</label>
+          <input class="input" id="regUsername" type="text" placeholder="Huruf kecil / angka / _" required>
+        </div>
+        <div class="field">
+          <label for="regPassword">Password</label>
+          <div class="pw-wrap">
+            <input class="input" id="regPassword" type="password" placeholder="Minimal 4 karakter" style="padding-right:58px;" required>
+            <button class="pw-toggle" data-toggle-pw="regPassword" type="button">Lihat</button>
+          </div>
+        </div>
+        <div class="field">
+          <label for="regPassword2">Ulangi Password</label>
+          <input class="input" id="regPassword2" type="password" placeholder="Ketik ulang password" required>
+        </div>
+        <button class="btn pine full" type="submit" style="margin-top:4px;padding:11px;">Daftar &amp; Masuk</button>
+      </form>
+
+    </div>
+  </div>
+
+  <!-- ==================== VIEW: BERANDA ==================== -->
+  <div id="viewHome" class="hidden">
+    <header class="hero-header">
+      <svg class="string-lights" viewBox="0 0 440 24" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 4 Q110 15 220 4 T440 4" stroke="rgba(255,220,170,0.4)" stroke-width="1.2" fill="none"/>
+        <circle cx="26" cy="9" r="3" fill="#ffcf66" opacity="0.85"/>
+        <circle cx="72" cy="11" r="2.8" fill="#63d98e" opacity="0.8"/>
+        <circle cx="118" cy="12" r="3" fill="#f27a74" opacity="0.85"/>
+        <circle cx="164" cy="10" r="2.8" fill="#ffe9a6" opacity="0.9"/>
+        <circle cx="212" cy="8" r="3" fill="#ffcf66" opacity="0.85"/>
+        <circle cx="262" cy="9" r="2.8" fill="#f27a74" opacity="0.8"/>
+        <circle cx="312" cy="11" r="3" fill="#63d98e" opacity="0.85"/>
+        <circle cx="362" cy="10" r="2.8" fill="#ffe9a6" opacity="0.9"/>
+        <circle cx="412" cy="7" r="3" fill="#ffcf66" opacity="0.85"/>
+      </svg>
+
+      <svg class="snowflake-deco" style="right:18px;bottom:62px;" width="42" height="42" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.5" aria-hidden="true">
+        <path d="M12 2v20M2 12h20M4.9 4.9l14.2 14.2M19.1 4.9L4.9 19.1"/>
+      </svg>
+
+      <div class="header-top-row">
+        <div>
+          <div class="greet-line">
+            <span class="online-dot" id="hdrOnlineDot"></span>
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="#ffd96b" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>
+            </svg>
+            <span id="greetingText">Selamat Malam!</span>
+          </div>
+          <button class="profile-trigger" id="profileHeaderBtn" type="button">
+            <span class="avatar-ring">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+                <circle cx="12" cy="8.5" r="4"/>
+                <path d="M4.5 20c1.4-4.1 4.5-6 7.5-6s6.1 1.9 7.5 6"/>
+              </svg>
+            </span>
+            <span class="user-name-txt">
+              <span id="userNameLabel">Rehan Fanggia</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"/>
+              </svg>
+            </span>
+          </button>
+        </div>
+
+        <div class="hdr-actions">
+          <button class="circle-hdr-btn" id="fsHomeBtn" type="button" title="Layar Penuh" aria-label="Layar Penuh">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#fff2d2" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>
+            </svg>
+          </button>
+          <button class="circle-hdr-btn" id="crownBtn" type="button" title="Panel Admin Simulasi" aria-label="Panel Admin">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="#fff2d2" aria-hidden="true">
+              <path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/>
+            </svg>
+          </button>
+          <button class="circle-hdr-btn" id="bellBtn" type="button" title="Notifikasi" aria-label="Notifikasi">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="#fff2d2" aria-hidden="true">
+              <path d="M12 22a2.2 2.2 0 0 0 2.2-2.2h-4.4A2.2 2.2 0 0 0 12 22zm6.5-6v-4.8c0-3.2-1.7-5.8-4.8-6.6V3.8a1.7 1.7 0 0 0-3.4 0v.8c-3.1.8-4.8 3.4-4.8 6.6V16L4 17.5V18h16v-.5L18.5 16z"/>
+            </svg>
+            <span class="notif-badge-dot" id="bellDot"></span>
+          </button>
+        </div>
+      </div>
+
+      <div class="countdown-pill">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="#ffda80" aria-hidden="true">
+          <path d="M12 2L6.5 11h3L5.5 18h5v4h3v-4h5l-4-7h3L12 2z"/>
+        </svg>
+        <span class="num" id="countdownText">Menuju Natal: --h --j --m --d</span>
+      </div>
+    </header>
+
+    <div class="blocked-banner hidden" id="blockedBanner">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" style="flex-shrink:0;margin-top:1px;" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/><line x1="5.6" y1="5.6" x2="18.4" y2="18.4"/>
+      </svg>
+      <div>
+        <strong>Akun Sedang Diblokir (Simulasi Admin)</strong>
+        <span id="blockedReasonText">Transaksi dan akses game sementara dinonaktifkan.</span>
+      </div>
+    </div>
+
+    <section class="balance-card-wrap">
+      <div class="balance-card">
+        <div class="edition-badge">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+            <path d="M12 2L6.5 11h3L5.5 18h5v4h3v-4h5l-4-7h3L12 2z"/>
+          </svg>
+          EDISI NATAL
+        </div>
+
+        <div class="bal-top-row">
+          <span class="bal-label">SALDO AKTIF SANPAY</span>
+          <button class="poin-pill" id="poinBtn" type="button">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+              <path d="M20 7h-2.2A3 3 0 0 0 12 4.6 3 3 0 0 0 6.2 7H4a1 1 0 0 0-1 1v3h18V8a1 1 0 0 0-1-1zm-8 0a1.2 1.2 0 1 1 0-2.4A1.2 1.2 0 0 1 12 7zm-8 6v7a2 2 0 0 0 2 2h5v-9H4zm9 9h5a2 2 0 0 0 2-2v-7h-7v9z"/>
+            </svg>
+            <span class="num" id="poinDisplay">0 Poin</span>
+          </button>
+        </div>
+
+        <div class="bal-value-row">
+          <span class="bal-amount num" id="balanceDisplay">Rp 0</span>
+          <button class="mini-ico-btn" id="eyeBtn" type="button" aria-label="Sembunyikan/tampilkan saldo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12z"/>
+              <circle cx="12" cy="12" r="2.8"/>
+            </svg>
+          </button>
+          <button class="mini-ico-btn" id="refreshBtn" type="button" aria-label="Sinkronisasi saldo">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/>
+            </svg>
+          </button>
+        </div>
+
+        <div class="saving-strip">
+          <div>
+            <small>Tabungan Utama</small>
+            <div class="sv-val num" id="savingDisplay">Rp 0</div>
+          </div>
+          <div class="member-right">
+            <small>Status Member</small>
+            <div class="member-badge">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M12 2l8 3.5v6c0 5.2-3.4 9.5-8 11-4.6-1.5-8-5.8-8-11v-6L12 2z"/>
+              </svg>
+              <span id="memberStatusText">Member Biasa</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-actions">
+          <button class="qa-btn" id="actTopup" type="button">
+            <span class="qa-box">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2.5" y="6" width="17" height="12" rx="2.5"/>
+                <path d="M15 12h4.5"/>
+                <circle cx="19" cy="18" r="3" fill="#fff"/>
+                <path d="M19 16.5v3M17.5 18h3" stroke-width="1.8"/>
+              </svg>
+            </span>
+            <span>Isi Saldo</span>
+          </button>
+
+          <button class="qa-btn" id="actTransfer" type="button">
+            <span class="qa-box">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+              </svg>
+            </span>
+            <span>Transfer</span>
+          </button>
+
+          <button class="qa-btn" id="actWithdraw" type="button">
+            <span class="qa-box">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="7" rx="2"/>
+                <rect x="7" y="8" width="10" height="12" rx="1.5" fill="#fff"/>
+                <path d="M12 11v6M9.5 14.5L12 17l2.5-2.5"/>
+              </svg>
+            </span>
+            <span>Tarik Tunai</span>
+          </button>
+
+          <button class="qa-btn" id="actMerchant" type="button">
+            <span class="qa-box">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"/>
+                <rect x="8" y="8" width="3" height="3"/><rect x="13" y="8" width="3" height="3"/>
+                <rect x="8" y="13" width="3" height="3"/><rect x="13" y="13" width="3" height="3"/>
+              </svg>
+            </span>
+            <span>Merchant</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="info-bar-wrap">
+      <div class="info-bar">
+        <span class="info-pill-tag">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" aria-hidden="true">
+            <path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/>
+          </svg>
+          INFO
+        </span>
+        <div class="marquee-viewport">
+          <span class="marquee-content" id="marqueeText">Selamat Hari Natal &amp; Tahun Baru! Ini adalah dashboard simulasi lokal lengkap dengan 3 prototipe game HTML.</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Game Simulasi Lokal</h2>
+        <span class="chip-tag num" id="globalRtpPill">RTP Global: 100%</span>
+      </div>
+      <div class="games-stack" id="gameListContainer"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Aktivitas Terakhir</h2>
+        <button class="btn sm" id="seeAllHistoryBtn" type="button">Lihat Semua</button>
+      </div>
+      <div class="card" id="recentTxList"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW: RIWAYAT ==================== -->
+  <div id="viewHistory" class="hidden">
+    <div class="sub-topbar">
+      <div>
+        <h1>Riwayat Aktivitas</h1>
+        <small>Transaksi simulasi &amp; catatan aksi admin</small>
+      </div>
+    </div>
+    <section class="section">
+      <div class="chips-row" id="historyFilterRow">
+        <button class="filter-chip active" data-hfilter="all" type="button">Semua</button>
+        <button class="filter-chip" data-hfilter="topup" type="button">Isi Saldo</button>
+        <button class="filter-chip" data-hfilter="transfer" type="button">Transfer</button>
+        <button class="filter-chip" data-hfilter="withdraw" type="button">Tarik</button>
+        <button class="filter-chip" data-hfilter="game" type="button">Game</button>
+        <button class="filter-chip" data-hfilter="admin" type="button">Admin</button>
+      </div>
+      <div class="card" id="historyList"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW: INFORMASI ==================== -->
+  <div id="viewInfo" class="hidden">
+    <div class="sub-topbar">
+      <div>
+        <h1>Informasi &amp; Pengumuman</h1>
+        <small>Status simulasi dan RTP aktif saat ini</small>
+      </div>
+    </div>
+    <section class="section">
+      <div class="section-head"><h2>Pengaturan RTP Aktif</h2></div>
+      <div class="card" id="infoRtpBoard"></div>
+
+      <div class="section-head"><h2>Pengumuman</h2></div>
+      <div class="card" id="infoAnnouncementList"></div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW: PROFIL ==================== -->
+  <div id="viewProfile" class="hidden">
+    <div class="sub-topbar">
+      <div>
+        <h1>Profil Akun</h1>
+        <small>Kelola sesi login, akun simulasi &amp; admin</small>
+      </div>
+    </div>
+    <section class="section">
+      <div class="prof-hero">
+        <span class="avatar-ring">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="#fff" aria-hidden="true">
+            <circle cx="12" cy="8.5" r="4"/>
+            <path d="M4.5 20c1.4-4.1 4.5-6 7.5-6s6.1 1.9 7.5 6"/>
+          </svg>
+        </span>
+        <div style="min-width:0;flex:1;">
+          <div style="font-size:17px;font-weight:800;" id="profName">Rehan Fanggia</div>
+          <div style="font-size:12px;color:#f6dfc8;" id="profUser">@rehan</div>
+        </div>
+        <span class="chip-tag" id="profStatusBadge">Online</span>
+      </div>
+
+      <div class="card">
+        <div class="prof-row"><span>Saldo Aktif</span><strong class="num" id="profBalance">Rp 0</strong></div>
+        <div class="prof-row"><span>Tabungan Utama</span><strong class="num" id="profSaving">Rp 0</strong></div>
+        <div class="prof-row"><span>Status Member</span><strong id="profMember">Member Biasa</strong></div>
+        <div class="prof-row"><span>RTP Efektif Akun</span><strong class="num" id="profRtp">100%</strong></div>
+      </div>
+
+      <div class="card">
+        <div style="display:grid;gap:8px;">
+          <button class="btn primary full" id="openAdminFromProfBtn" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M3 18h18v2H3v-2zm0-11l5 4 4-6 4 6 5-4-2 9H5L3 7z"/>
+            </svg>
+            Buka Panel Admin (Simulasi)
+          </button>
+          <button class="btn full" id="openSwitchAcctBtn" type="button">Ganti / Login Akun Lain</button>
+          <button class="btn full" id="logoutBtn" type="button">Keluar Akun (Logout)</button>
+          <button class="btn danger full" id="profResetBtn" type="button">Reset Semua Data Simulasi</button>
+        </div>
+      </div>
+      <div class="note-box">
+        File game terhubung di folder datar yang sama: <code>mahjong.html</code> (musik <code>mj.mp3</code>), <code>bandit.html</code>, dan <code>koboy.html</code>. Semua data disimpan lokal di browser ini.
+      </div>
+    </section>
+  </div>
+
+  <!-- ==================== VIEW: PANEL ADMIN ==================== -->
+  <div id="viewAdmin" class="hidden">
+    <div class="sub-topbar">
+      <div>
+        <h1>Panel Admin Simulasi</h1>
+        <small>Kontrol RTP, online player, saldo &amp; blokir akun</small>
+      </div>
+      <div style="display:flex;gap:6px;">
+        <button class="btn sm ghost-light" id="adminFsBtn" type="button">Layar Penuh</button>
+        <button class="btn sm ghost-light" id="adminBackBtn" type="button">Beranda</button>
+        <button class="btn sm ghost-light" id="adminLogoutBtn" type="button">Logout</button>
+      </div>
+    </div>
+
+    <section class="section">
+      <div class="note-box">
+        Seluruh kontrol di bawah ini berjalan untuk <strong>simulasi lokal</strong> di browser ini (tanpa server maupun uang sungguhan).
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-box"><small>Total Player</small><strong class="num" id="admTotalPlayers">0</strong></div>
+        <div class="kpi-box green"><small>Player Online</small><strong class="num" id="admOnlineCount">0</strong></div>
+        <div class="kpi-box red"><small>Akun Diblokir</small><strong class="num" id="admBlockedCount">0</strong></div>
+        <div class="kpi-box"><small>Total Saldo Beredar</small><strong class="num" style="font-size:15px;" id="admTotalBalance">Rp 0</strong></div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:6px;">
+          <h2>Pengaturan RTP (Uji Lokal)</h2>
+          <span class="chip-tag num" id="admGlobalRtpBadge">100%</span>
+        </div>
+
+        <div class="field">
+          <label><span>RTP Global (default semua game)</span><span class="num" id="admGlobalRtpVal">100% — Normal</span></label>
+          <input type="range" id="admGlobalRtpSlider" min="40" max="200" step="5" value="100">
+        </div>
+        <div class="preset-grid">
+          <button class="btn sm" data-rtp-preset="60" type="button">60%</button>
+          <button class="btn sm" data-rtp-preset="100" type="button">100%</button>
+          <button class="btn sm" data-rtp-preset="140" type="button">140%</button>
+          <button class="btn sm" data-rtp-preset="180" type="button">180%</button>
+        </div>
+
+        <div class="toggle-row" style="padding:8px 0;border-bottom:1px solid #f2ead9;">
+          <span>Sinkron otomatis RTP ke 3 file game HTML</span>
+          <button class="switch on" id="admSyncToggle" type="button" aria-label="Toggle sinkronisasi RTP"></button>
+        </div>
+
+        <div id="admGameRtpList" style="margin-top:6px;"></div>
+
+        <div style="margin-top:10px;">
+          <button class="btn pine full" id="admApplyAllRtpBtn" type="button">Terapkan RTP ke Semua Game Lokal</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:6px;"><h2>Teks Bilah INFO (Beranda)</h2></div>
+        <div class="field">
+          <textarea class="textarea" id="admMarqueeInput" rows="2" placeholder="Masukkan teks pengumuman..."></textarea>
+        </div>
+        <button class="btn primary sm" id="admSaveMarqueeBtn" type="button">Simpan Teks INFO</button>
+      </div>
+
+      <div class="card">
+        <div class="section-head" style="margin-bottom:8px;">
+          <h2>Monitor Online Player</h2>
+          <button class="btn sm gold" id="admAddPlayerBtn" type="button">+ Player</button>
+        </div>
+
+        <div class="toggle-row" style="padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #f2ead9;">
+          <span>Simulasi aktivitas online otomatis</span>
+          <button class="switch on" id="admHeartbeatToggle" type="button" aria-label="Toggle heartbeat"></button>
+        </div>
+
+        <div class="field">
+          <input class="input" id="admSearchInput" type="search" placeholder="Cari nama atau @username...">
+        </div>
+
+        <div class="chips-row" id="admFilterChips">
+          <button class="filter-chip active" data-pfilter="all" type="button">Semua</button>
+          <button class="filter-chip" data-pfilter="online" type="button">Online</button>
+          <button class="filter-chip" data-pfilter="offline" type="button">Offline</button>
+          <button class="filter-chip" data-pfilter="blocked" type="button">Diblokir</button>
+        </div>
+
+        <div id="admPlayerList"></div>
+      </div>
+
+      <button class="btn danger full" id="admResetAllBtn" type="button">Reset Semua Data Simulasi</button>
+    </section>
+  </div>
+
+  <!-- ==================== BOTTOM NAV ==================== -->
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-btn active" data-tab="home" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+        <path d="M12 3l9 7.5h-2.5V20a1 1 0 0 1-1 1h-4v-6h-3v6h-4a1 1 0 0 1-1-1v-9.5H3L12 3z"/>
+      </svg>
+      <span>Beranda</span>
+    </button>
+
+    <button class="nav-btn" data-tab="history" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+        <path d="M6 3h12v18l-3-2-3 2-3-2-3 2V3z"/>
+        <line x1="9" y1="8" x2="15" y2="8"/><line x1="9" y1="12" x2="15" y2="12"/>
+      </svg>
+      <span>Riwayat</span>
+    </button>
+
+    <div class="qris-slot">
+      <button class="qris-fab" id="qrisFabBtn" type="button" aria-label="QRIS Simulasi">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" aria-hidden="true">
+          <rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/>
+          <rect x="4" y="14" width="6" height="6" rx="1"/>
+          <path d="M14 14h3v3h-3zM18 18h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2z"/>
+        </svg>
+        <span>QRIS</span>
+      </button>
+    </div>
+
+    <button class="nav-btn" data-tab="info" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 11v2a2 2 0 0 0 2 2h2l7 4V5L7 9H5a2 2 0 0 0-2 2z"/>
+        <path d="M18 8.5a5 5 0 0 1 0 7"/>
+      </svg>
+      <span>Informasi</span>
+    </button>
+
+    <button class="nav-btn" data-tab="profile" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <circle cx="12" cy="9.5" r="2.6"/>
+        <path d="M7.5 18c1-2.5 2.8-3.6 4.5-3.6s3.5 1.1 4.5 3.6"/>
+      </svg>
+      <span>Profil</span>
+    </button>
+  </nav>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<div class="modal-backdrop" id="modalTopup">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Isi Saldo (Simulasi)</h3><button class="close-x" data-close="modalTopup" type="button">&times;</button></div>
+    <div class="note-box">Isi saldo ini murni simulasi lokal untuk menguji dashboard dan 3 game prototipe.</div>
+    <div class="field">
+      <label>Tujuan Pengisian</label>
+      <select class="select" id="topupTarget">
+        <option value="balance">Saldo Aktif</option>
+        <option value="saving">Tabungan Utama</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Metode Simulasi</label>
+      <select class="select" id="topupMethod">
+        <option value="QRIS Simulasi">QRIS Simulasi</option>
+        <option value="DANA Simulasi">DANA Simulasi</option>
+        <option value="Transfer Bank Demo">Transfer Bank Demo</option>
+      </select>
+    </div>
+    <div class="preset-grid">
+      <button class="btn sm" data-topup-val="10000" type="button">10rb</button>
+      <button class="btn sm" data-topup-val="50000" type="button">50rb</button>
+      <button class="btn sm" data-topup-val="100000" type="button">100rb</button>
+      <button class="btn sm" data-topup-val="500000" type="button">500rb</button>
+    </div>
+    <div class="field">
+      <label>Nominal (Rp)</label>
+      <input class="input num" id="topupAmount" type="number" min="1000" step="1000" value="50000">
+    </div>
+    <button class="btn primary full" id="topupSubmit" type="button">Konfirmasi Isi Saldo</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalTransfer">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Transfer Antar Player</h3><button class="close-x" data-close="modalTransfer" type="button">&times;</button></div>
+    <div class="field">
+      <label>Pilih Akun Tujuan</label>
+      <select class="select" id="tfTargetSelect"></select>
+    </div>
+    <div class="field">
+      <label>Nominal (Rp)</label>
+      <input class="input num" id="tfAmount" type="number" min="1" placeholder="Contoh: 10000">
+    </div>
+    <div class="field">
+      <label>Catatan (opsional)</label>
+      <input class="input" id="tfNote" type="text" placeholder="Hadiah Natal / patungan demo">
+    </div>
+    <button class="btn primary full" id="tfSubmit" type="button">Kirim Transfer</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalWithdraw">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Tarik Tunai (Simulasi)</h3><button class="close-x" data-close="modalWithdraw" type="button">&times;</button></div>
+    <div class="field">
+      <label>Tujuan E-Wallet / Bank</label>
+      <select class="select" id="wdMethod">
+        <option value="DANA">DANA</option>
+        <option value="GoPay">GoPay</option>
+        <option value="OVO">OVO</option>
+        <option value="BCA">BCA</option>
+        <option value="BRI">BRI</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Nomor Tujuan (Demo)</label>
+      <input class="input" id="wdAccount" type="text" placeholder="08xxxxxxxxxx">
+    </div>
+    <div class="field">
+      <label>Nominal (Rp)</label>
+      <input class="input num" id="wdAmount" type="number" min="1000" placeholder="Minimal 1000">
+    </div>
+    <button class="btn primary full" id="wdSubmit" type="button">Proses Tarik Tunai</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalQris">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>QRIS Simulasi</h3><button class="close-x" data-close="modalQris" type="button">&times;</button></div>
+    <div class="qr-box" aria-hidden="true">
+      <svg viewBox="0 0 120 120" width="150" height="150">
+        <rect width="120" height="120" fill="#fff"/>
+        <rect x="6" y="6" width="32" height="32" fill="none" stroke="#2b1d17" stroke-width="6"/>
+        <rect x="15" y="15" width="14" height="14" fill="#821417"/>
+        <rect x="82" y="6" width="32" height="32" fill="none" stroke="#2b1d17" stroke-width="6"/>
+        <rect x="91" y="15" width="14" height="14" fill="#821417"/>
+        <rect x="6" y="82" width="32" height="32" fill="none" stroke="#2b1d17" stroke-width="6"/>
+        <rect x="15" y="91" width="14" height="14" fill="#821417"/>
+        <rect x="48" y="8" width="8" height="8" fill="#2b1d17"/><rect x="62" y="8" width="8" height="16" fill="#2b1d17"/>
+        <rect x="48" y="24" width="10" height="8" fill="#2b1d17"/><rect x="48" y="46" width="24" height="24" fill="#821417" rx="4"/>
+        <rect x="55" y="53" width="10" height="10" fill="#fff" rx="2"/>
+        <rect x="8" y="50" width="12" height="8" fill="#2b1d17"/><rect x="26" y="50" width="10" height="18" fill="#2b1d17"/>
+        <rect x="82" y="48" width="12" height="12" fill="#2b1d17"/><rect x="100" y="54" width="12" height="10" fill="#2b1d17"/>
+        <rect x="48" y="82" width="12" height="10" fill="#2b1d17"/><rect x="66" y="82" width="10" height="18" fill="#2b1d17"/>
+        <rect x="84" y="82" width="14" height="14" fill="#2b1d17"/><rect x="102" y="96" width="12" height="16" fill="#2b1d17"/>
+        <rect x="48" y="102" width="12" height="10" fill="#2b1d17"/><rect x="84" y="104" width="12" height="8" fill="#2b1d17"/>
+      </svg>
+    </div>
+    <div class="field">
+      <label>Nominal Uji QRIS (Rp)</label>
+      <input class="input num" id="qrisAmount" type="number" min="1000" step="1000" value="25000">
+    </div>
+    <button class="btn pine full" id="qrisDemoPayBtn" type="button">Simulasikan Pembayaran Masuk</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalMerchant">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Merchant &amp; Layanan</h3><button class="close-x" data-close="modalMerchant" type="button">&times;</button></div>
+    <div class="note-box">Akses cepat ke QRIS simulasi atau Panel Admin untuk mengatur RTP, monitor online player, saldo, dan blokir akun.</div>
+    <div style="display:grid;gap:8px;">
+      <button class="btn pine full" id="merchantOpenQrisBtn" type="button">Buka QRIS Simulasi</button>
+      <button class="btn primary full" id="merchantOpenAdminBtn" type="button">Buka Panel Admin</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="modalNotif">
+  <div class="modal-sheet">
+    <div class="modal-head">
+      <h3>Notifikasi</h3>
+      <div style="display:flex;gap:6px;align-items:center;">
+        <button class="btn sm" id="markReadBtn" type="button">Tandai Dibaca</button>
+        <button class="close-x" data-close="modalNotif" type="button">&times;</button>
+      </div>
+    </div>
+    <div id="notifList"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalAdminLogin">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Login Admin (Simulasi)</h3><button class="close-x" data-close="modalAdminLogin" type="button">&times;</button></div>
+    <div class="field">
+      <label>Username</label>
+      <input class="input" id="admLoginUser" type="text" placeholder="Masukkan username" autocomplete="off">
+    </div>
+    <div class="field">
+      <label>Password</label>
+      <input class="input" id="admLoginPass" type="password" placeholder="Masukkan password">
+    </div>
+    <div class="err-inline hidden" id="admLoginErr"></div>
+    <button class="btn primary full" id="admLoginSubmit" type="button">Masuk ke Panel Admin</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalAdmBal">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 id="admBalTitle">Atur Saldo Player</h3><button class="close-x" data-close="modalAdmBal" type="button">&times;</button></div>
+    <div class="note-box">Saldo saat ini: <strong class="num" id="admBalCurrent">Rp 0</strong></div>
+    <div class="preset-grid">
+      <button class="btn sm" data-adm-bal-val="10000" type="button">10rb</button>
+      <button class="btn sm" data-adm-bal-val="50000" type="button">50rb</button>
+      <button class="btn sm" data-adm-bal-val="100000" type="button">100rb</button>
+      <button class="btn sm" data-adm-bal-val="500000" type="button">500rb</button>
+    </div>
+    <div class="field">
+      <label>Nominal (Rp)</label>
+      <input class="input num" id="admBalAmount" type="number" min="0" step="1000" value="50000">
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+      <button class="btn pine" id="admBalAddBtn" type="button">+ Tambah</button>
+      <button class="btn danger" id="admBalSubBtn" type="button">&minus; Kurangi</button>
+    </div>
+    <button class="btn gold full" id="admBalSetBtn" type="button">Set Jadi Nominal Ini</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalAdmRtp">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 id="admRtpTitle">RTP Player</h3><button class="close-x" data-close="modalAdmRtp" type="button">&times;</button></div>
+    <div class="toggle-row" style="margin-bottom:10px;">
+      <span>Aktifkan RTP khusus untuk akun ini</span>
+      <button class="switch" id="admRtpCustomToggle" type="button"></button>
+    </div>
+    <div class="field">
+      <label><span>Nilai RTP Player</span><span class="num" id="admRtpVal">100%</span></label>
+      <input type="range" id="admRtpSlider" min="40" max="200" step="5" value="100">
+    </div>
+    <button class="btn primary full" id="admRtpSaveBtn" type="button">Simpan RTP Player</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalAdmBlock">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3 id="admBlockTitle">Blokir Akun (Simulasi)</h3><button class="close-x" data-close="modalAdmBlock" type="button">&times;</button></div>
+    <div class="note-box">Akun yang diblokir tidak bisa melakukan transaksi maupun membuka 3 game prototipe sampai dibuka kembali.</div>
+    <div class="field">
+      <label>Alasan Blokir</label>
+      <input class="input" id="admBlockReason" type="text" placeholder="Contoh: Uji coba moderasi akun">
+    </div>
+    <button class="btn danger full" id="admBlockConfirmBtn" type="button">Blokir Akun Sekarang</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalAdmNewPlayer">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Tambah Player Simulasi</h3><button class="close-x" data-close="modalAdmNewPlayer" type="button">&times;</button></div>
+    <div class="field">
+      <label>Nama Lengkap</label>
+      <input class="input" id="newPlName" type="text" placeholder="Nama player">
+    </div>
+    <div class="field">
+      <label>Username (tanpa spasi)</label>
+      <input class="input" id="newPlUser" type="text" placeholder="contoh: andi_01">
+    </div>
+    <div class="field">
+      <label>Password Akun</label>
+      <input class="input" id="newPlPass" type="text" value="123456">
+    </div>
+    <div class="field">
+      <label>Saldo Awal (Rp)</label>
+      <input class="input num" id="newPlBal" type="number" min="0" value="50000">
+    </div>
+    <div class="field">
+      <label>Status Awal</label>
+      <select class="select" id="newPlStatus">
+        <option value="online">Online</option>
+        <option value="offline">Offline</option>
+      </select>
+    </div>
+    <button class="btn pine full" id="newPlSubmit" type="button">Tambahkan Player</button>
+  </div>
+</div>
+
+<div class="modal-backdrop center" id="modalBlockedAlert">
+  <div class="modal-sheet">
+    <div class="modal-head"><h3>Akun Diblokir</h3><button class="close-x" data-close="modalBlockedAlert" type="button">&times;</button></div>
+    <div class="note-box" style="background:#fdecec;border-color:#eeb5b7;color:#8c1a1f;">
+      <strong>Akses Dinonaktifkan (Simulasi Admin)</strong><br>
+      <span id="blockedAlertReason">Akun ini sedang diblokir sementara.</span>
+    </div>
+    <button class="btn primary full" data-close="modalBlockedAlert" type="button">Mengerti</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(() => {
+  'use strict';
+
+  const STORE_KEY = 'sanpay_hub_sim_v1';
+  const ADMIN_USER = 'admin';
+  const ADMIN_PASS = 'admin123';
+
+  const GAMES = [
+    {
+      id: 'mahjong',
+      name: 'Mahjong Ways',
+      file: 'mahjong.html',
+      storageKey: 'mahjong_proto_v1',
+      desc: '5x4 • 1024 Ways • Gold jadi WILD • Musik mj.mp3',
+      emblemClass: 'mahjong',
+      iconSvg: `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <rect x="8" y="4" width="32" height="40" rx="5" fill="#faf4e8" stroke="#e4b94c" stroke-width="2"/>
+        <text x="24" y="25" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="23" font-weight="900" fill="#177832">發</text>
+      </svg>`
+    },
+    {
+      id: 'koboy',
+      name: 'Koboy',
+      file: 'koboy.html',
+      storageKey: 'koboy_proto_v1',
+      desc: '6 Kolom (3-4-5-5-4-3) • 3600 Ways • x1024',
+      emblemClass: 'koboy',
+      iconSvg: `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <polygon points="24,6 28.5,17 40,18 31.2,25.5 34,37 24,30.8 14,37 16.8,25.5 8,18 19.5,17" fill="#f5c955" stroke="#5e3305" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`
+    },
+    {
+      id: 'bandit',
+      name: 'Bandit Liar',
+      file: 'bandit.html',
+      storageKey: 'bandit_liar_v1',
+      desc: '5x4 • 1024 Ways • Gold Frame • Multiplier +1',
+      emblemClass: 'bandit',
+      iconSvg: `<svg viewBox="0 0 48 48" width="34" height="34" aria-hidden="true">
+        <ellipse cx="24" cy="17" rx="17" ry="4.5" fill="#f5c44c" stroke="#592808" stroke-width="1.4"/>
+        <path d="M14 16 C16 8, 32 8, 34 16 Z" fill="#ffdf7d" stroke="#592808" stroke-width="1.3"/>
+        <ellipse cx="24" cy="28" rx="10" ry="11" fill="#fff7e8" stroke="#472814" stroke-width="1.5"/>
+        <circle cx="20.2" cy="26.5" r="2.6" fill="#2c0d29"/><circle cx="27.8" cy="26.5" r="2.6" fill="#2c0d29"/>
+        <path d="M22.5 31.5 L24 29 L25.5 31.5 Z" fill="#2c0d29"/>
+      </svg>`
+    }
+  ];
+
+  function createDefaultState() {
+    const now = Date.now();
+    return {
+      isLoggedIn: false,
+      activeUserId: 'rehan',
+      hideBalance: false,
+      adminAuthed: false,
+      heartbeatOn: true,
+      autoSyncRtp: true,
+      globalRtp: 100,
+      gameRtp: { mahjong: 100, koboy: 100, bandit: 100 },
+      marquee: 'Selamat Hari Natal & Tahun Baru! Login & buat akun sudah aktif, lengkap dengan mahjong.html (musik mj.mp3), bandit.html, dan koboy.html.',
+      pendingGameSync: null,
+      notifications: [
+        { id: 'n1', title: 'Selamat Datang di Edisi Natal', body: 'Selamat bermain di SanPay Hub Edisi Natal.', time: now - 3600000, read: false },
+        { id: 'n2', title: 'Musik Mahjong Siap Dipakai', body: 'Letakkan file mj.mp3 satu folder dengan mahjong.html agar musik latar otomatis berjalan.', time: now - 7200000, read: false }
+      ],
+      players: [
+        { id: 'rehan', name: 'Rehan Fanggia', username: 'demo', pass: '123456', balance: 0, saving: 0, points: 0, member: 'Member Biasa', status: 'online', activity: 'Di Beranda', rtp: 100, customRtp: false, blocked: false, blockReason: '', isNpc: false },
+        ],
+      transactions: [
+        { id: 't1', userId: 'user', type: 'user', title: 'Akun Simulasi Aktif', note: 'Saldo awal mengikuti tampilan SanPay Edisi Natal', amount: 0, dir: 'plus', time: now - 1800000 }
+      ]
+    };
+  }
+
+  let state = loadState();
+  let currentTab = state.isLoggedIn ? (state.adminAuthed && state.lastView === 'admin' ? 'admin' : 'home') : 'auth';
+  let historyFilter = 'all';
+  let playerFilter = 'all';
+  let selectedAdminPlayerId = null;
+  let admRtpCustomDraft = false;
+  let heartbeatTimer = null;
+  let toastTimer = null;
+
+  const $ = id => document.getElementById(id);
+
+  function esc(str) {
+    return String(str == null ? '' : str).replace(/[&<>"']/g, ch => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[ch]));
+  }
+
+  function fmtRp(n) {
+    return 'Rp ' + Math.round(Number(n) || 0).toLocaleString('id-ID');
+  }
+
+  function fmtTime(ts) {
+    const d = new Date(ts);
+    return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+  }
+
+  function rtpLabelText(val) {
+    if (val >= 150) return 'Tinggi (Uji)';
+    if (val >= 115) return 'Agak Tinggi';
+    if (val <= 75) return 'Rendah';
+    return 'Normal';
+  }
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return createDefaultState();
+      const parsed = JSON.parse(raw);
+      if (!parsed || !Array.isArray(parsed.players) || !parsed.players.length) return createDefaultState();
+      const merged = Object.assign(createDefaultState(), parsed);
+      merged.players = merged.players.map(p => ({ ...p, pass: (typeof p.pass === 'string' && p.pass.length > 0) ? p.pass : '123456' }));
+      if (typeof parsed.isLoggedIn !== 'boolean') merged.isLoggedIn = false;
+      return merged;
+    } catch (_) {
+      return createDefaultState();
+    }
+  }
+
+  function saveState() {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (_) {}
+  }
+
+  function getActiveUser() {
+    return state.players.find(p => p.id === state.activeUserId) || state.players[0];
+  }
+
+  function getPlayerById(id) {
+    return state.players.find(p => p.id === id) || null;
+  }
+
+  function getEffectiveRtp(gameId, player) {
+    const pl = player || getActiveUser();
+    if (pl && pl.customRtp) return Math.min(200, Math.max(40, Math.round(pl.rtp)));
+    const gVal = state.gameRtp && typeof state.gameRtp[gameId] === 'number' ? state.gameRtp[gameId] : state.globalRtp;
+    return Math.min(200, Math.max(40, Math.round(gVal)));
+  }
+
+  function pushTx(userId, type, title, note, amount, dir) {
+    state.transactions.unshift({
+      id: 'tx_' + Date.now() + '_' + Math.floor(Math.random() * 999),
+      userId, type, title, note, amount: Math.abs(Math.round(amount)), dir, time: Date.now()
+    });
+    if (state.transactions.length > 160) state.transactions.length = 160;
+  }
+
+  function pushNotif(title, body) {
+    state.notifications.unshift({ id: 'nt_' + Date.now(), title, body, time: Date.now(), read: false });
+    if (state.notifications.length > 30) state.notifications.length = 30;
+  }
+
+  function showToast(msg) {
+    const t = $('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+  }
+
+  function openModal(id) { $(id).classList.add('open'); }
+  function closeModal(id) { $(id).classList.remove('open'); }
+
+  function ensureNotBlocked() {
+    const u = getActiveUser();
+    if (u.blocked) {
+      $('blockedAlertReason').textContent = u.blockReason || 'Akun ini sedang diblokir sementara oleh Admin (simulasi).';
+      openModal('modalBlockedAlert');
+      return false;
+    }
+    return true;
+  }
+
+  /* ===== SINKRONISASI GAME LOKAL ===== */
+  function writeGameStorage(game, balanceVal, rtpVal) {
+    try {
+      const existing = JSON.parse(localStorage.getItem(game.storageKey) || '{}') || {};
+      existing.balance = Math.max(0, Math.floor(balanceVal));
+      existing.rtpBias = Math.min(200, Math.max(40, Math.round(rtpVal)));
+      localStorage.setItem(game.storageKey, JSON.stringify(existing));
+    } catch (_) {}
+  }
+
+  function syncAllGamesFromHub(showFeedback = false) {
+    const u = getActiveUser();
+    GAMES.forEach(g => {
+      const rtp = getEffectiveRtp(g.id, u);
+      try {
+        const existing = JSON.parse(localStorage.getItem(g.storageKey) || '{}') || {};
+        existing.rtpBias = rtp;
+        if (state.pendingGameSync && state.pendingGameSync.gameId === g.id) {
+          existing.balance = Math.max(0, Math.floor(u.balance));
+        }
+        localStorage.setItem(g.storageKey, JSON.stringify(existing));
+      } catch (_) {}
+    });
+    if (showFeedback) showToast('RTP diterapkan ke mahjong.html, koboy.html, dan bandit.html.');
+  }
+
+  function pullPendingGameResult(silent = true) {
+    const p = state.pendingGameSync;
+    if (!p) return false;
+    const game = GAMES.find(g => g.id === p.gameId);
+    const user = getPlayerById(p.userId);
+    if (!game || !user) {
+      state.pendingGameSync = null;
+      saveState();
+      return false;
+    }
+    try {
+      const raw = localStorage.getItem(game.storageKey);
+      if (!raw) return false;
+      const d = JSON.parse(raw);
+      if (typeof d.balance === 'number' && Math.floor(d.balance) !== Math.floor(p.sentBalance)) {
+        const newBal = Math.max(0, Math.floor(d.balance));
+        const delta = newBal - user.balance;
+        user.balance = newBal;
+        p.sentBalance = newBal;
+        if (delta !== 0) {
+          pushTx(user.id, 'game', `Hasil Main ${game.name}`, `Sinkron otomatis dari ${game.file}`, Math.abs(delta), delta >= 0 ? 'plus' : 'minus');
+          if (!silent) showToast(`Saldo disinkronkan dari ${game.name}: ${fmtRp(newBal)}`);
+        }
+        saveState();
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  function launchGame(gameId) {
+    if (!ensureNotBlocked()) return;
+    const game = GAMES.find(g => g.id === gameId);
+    if (!game) return;
+    const u = getActiveUser();
+    writeGameStorage(game, u.balance, getEffectiveRtp(game.id, u));
+    u.activity = `Main: ${game.name}`;
+    u.status = 'online';
+    state.pendingGameSync = { gameId: game.id, userId: u.id, sentBalance: Math.floor(u.balance), at: Date.now() };
+    saveState();
+    window.location.href = game.file;
+  }
+
+  /* ===== GREETING & COUNTDOWN ===== */
+  function updateClockWidgets() {
+    const now = new Date();
+    const h = now.getHours();
+    let greet = 'Selamat Malam!';
+    if (h >= 4 && h < 11) greet = 'Selamat Pagi!';
+    else if (h >= 11 && h < 15) greet = 'Selamat Siang!';
+    else if (h >= 15 && h < 18) greet = 'Selamat Sore!';
+    $('greetingText').textContent = greet;
+
+    let targetYear = now.getFullYear();
+    const thisXmas = new Date(targetYear, 11, 25, 0, 0, 0);
+    if (now >= thisXmas) {
+      if (now < new Date(targetYear, 11, 26, 0, 0, 0)) {
+        $('countdownText').textContent = 'Selamat Hari Natal!';
+        return;
+      }
+      targetYear += 1;
+    }
+    const diff = Math.max(0, Math.floor((new Date(targetYear, 11, 25, 0, 0, 0) - now) / 1000));
+    const days = Math.floor(diff / 86400);
+    const hrs = String(Math.floor((diff % 86400) / 3600)).padStart(2, '0');
+    const mins = String(Math.floor((diff % 3600) / 60)).padStart(2, '0');
+    const secs = String(diff % 60).padStart(2, '0');
+    $('countdownText').textContent = `Menuju Natal: ${days}h ${hrs}j ${mins}m ${secs}d`;
+  }
+
+  /* ===== NAVIGASI VIEW ===== */
+  function switchTab(tab) {
+    if (tab !== 'auth' && !state.isLoggedIn) {
+      tab = 'auth';
+    }
+    if (tab === 'admin' && !state.adminAuthed) {
+      $('admLoginErr').classList.add('hidden');
+      openModal('modalAdminLogin');
+      return;
+    }
+    currentTab = tab;
+    state.lastView = tab;
+    saveState();
+
+    const hideNav = (tab === 'auth' || tab === 'admin');
+    $('appShell').classList.toggle('no-nav', hideNav);
+    $('bottomNav').classList.toggle('hidden', hideNav);
+
+    $('viewAuth').classList.toggle('hidden', tab !== 'auth');
+    $('viewHome').classList.toggle('hidden', tab !== 'home');
+    $('viewHistory').classList.toggle('hidden', tab !== 'history');
+    $('viewInfo').classList.toggle('hidden', tab !== 'info');
+    $('viewProfile').classList.toggle('hidden', tab !== 'profile');
+    $('viewAdmin').classList.toggle('hidden', tab !== 'admin');
+
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.tab === tab);
+    });
+
+    if (tab === 'home' && state.isLoggedIn) {
+      const u = getActiveUser();
+      if (!u.blocked && u.activity !== 'Di Beranda') {
+        u.activity = 'Di Beranda';
+        saveState();
+      }
+    }
+    renderAll();
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+
+  function setAuthMode(mode) {
+    const isLogin = mode === 'login';
+    $('authTabLogin').classList.toggle('active', isLogin);
+    $('authTabRegister').classList.toggle('active', !isLogin);
+    $('loginForm').classList.toggle('hidden', !isLogin);
+    $('registerForm').classList.toggle('hidden', isLogin);
+    $('loginErr').classList.add('hidden');
+    $('regErr').classList.add('hidden');
+  }
+
+  function doLogout() {
+    const u = getActiveUser();
+    if (u && !u.blocked) {
+      u.status = 'offline';
+      u.activity = 'Keluar';
+    }
+    state.isLoggedIn = false;
+    state.adminAuthed = false;
+    state.pendingGameSync = null;
+    saveState();
+    setAuthMode('login');
+    switchTab('auth');
+    showToast('Berhasil keluar akun.');
+  }
+
+  /* ===== RENDERERS ===== */
+  function renderHome() {
+    const u = getActiveUser();
+    $('userNameLabel').textContent = u.name;
+    $('poinDisplay').textContent = `${u.points} Poin`;
+    $('balanceDisplay').textContent = state.hideBalance ? 'Rp ••••••' : fmtRp(u.balance);
+    $('savingDisplay').textContent = state.hideBalance ? 'Rp ••••••' : fmtRp(u.saving);
+    $('memberStatusText').textContent = u.member;
+    $('marqueeText').textContent = state.marquee;
+    $('globalRtpPill').textContent = `RTP Global: ${state.globalRtp}%`;
+
+    $('hdrOnlineDot').className = 'online-dot ' + (u.blocked ? 'blocked' : 'online');
+    $('blockedBanner').classList.toggle('hidden', !u.blocked);
+    if (u.blocked) $('blockedReasonText').textContent = u.blockReason || 'Transaksi dan akses game sementara dinonaktifkan.';
+    $('bellDot').classList.toggle('hidden', !state.notifications.some(n => !n.read));
+
+    $('gameListContainer').innerHTML = GAMES.map(g => {
+      const effRtp = getEffectiveRtp(g.id, u);
+      return `
+        <button class="game-card" data-launch="${esc(g.id)}" type="button">
+          <div class="game-emblem ${esc(g.emblemClass)}">${g.iconSvg}</div>
+          <div class="game-meta">
+            <div class="game-title">${esc(g.name)}</div>
+            <div class="game-sub">${esc(g.desc)}</div>
+            <div class="game-badges">
+              <span class="mini-pill rtp num">RTP ${effRtp}%</span>
+              <span class="mini-pill">${esc(g.file)}</span>
+            </div>
+          </div>
+          <span class="play-btn-pill">Mainkan</span>
+        </button>
+      `;
+    }).join('');
+
+    const userTx = state.transactions.filter(t => t.userId === u.id).slice(0, 4);
+    $('recentTxList').innerHTML = userTx.length
+      ? userTx.map(renderTxRow).join('')
+      : '<div style="font-size:12.5px;color:var(--ink-muted);text-align:center;padding:6px 0;">Belum ada aktivitas.</div>';
+  }
+
+  function renderTxRow(tx) {
+    const sign = tx.amount === 0 ? '' : (tx.dir === 'plus' ? '+ ' : '- ');
+    const cls = tx.dir === 'plus' ? 'plus' : 'minus';
+    return `
+      <div class="tx-item">
+        <div class="tx-left">
+          <div class="tx-title">${esc(tx.title)}</div>
+          <div class="tx-sub">${esc(tx.note)} &bull; ${fmtTime(tx.time)}</div>
+        </div>
+        <div class="tx-amt num ${cls}">${sign}${fmtRp(tx.amount)}</div>
+      </div>
+    `;
+  }
+
+  function renderHistory() {
+    const u = getActiveUser();
+    const list = state.transactions.filter(tx => {
+      if (tx.userId !== u.id && tx.type !== 'admin') return false;
+      if (historyFilter !== 'all' && tx.type !== historyFilter) return false;
+      return true;
+    });
+    $('historyList').innerHTML = list.length
+      ? list.map(renderTxRow).join('')
+      : '<div style="font-size:12.5px;color:var(--ink-muted);text-align:center;padding:12px 0;">Tidak ada riwayat pada kategori ini.</div>';
+  }
+
+  function renderInfo() {
+    const u = getActiveUser();
+    $('infoRtpBoard').innerHTML = GAMES.map(g => {
+      const r = getEffectiveRtp(g.id, u);
+      return `
+        <div class="prof-row">
+          <div><strong>${esc(g.name)}</strong><div style="font-size:11px;color:var(--ink-muted);">${esc(g.file)}</div></div>
+          <span class="chip-tag num">${r}% (${rtpLabelText(r)})</span>
+        </div>
+      `;
+    }).join('');
+
+    $('infoAnnouncementList').innerHTML = `
+      <div class="tx-item"><div class="tx-left"><div class="tx-title">Pesan Beranda Saat Ini</div><div class="tx-sub">${esc(state.marquee)}</div></div></div>
+      <div class="tx-item"><div class="tx-left"><div class="tx-title">File Musik Mahjong</div><div class="tx-sub">Pastikan file <strong>mj.mp3</strong> berada satu folder bersama <strong>mahjong.html</strong> agar musik latar langsung berjalan.</div></div></div>
+    `;
+  }
+
+  function renderProfile() {
+    const u = getActiveUser();
+    $('profName').textContent = u.name;
+    $('profUser').textContent = '@' + u.username;
+    $('profBalance').textContent = fmtRp(u.balance);
+    $('profSaving').textContent = fmtRp(u.saving);
+    $('profMember').textContent = u.member;
+    $('profRtp').textContent = u.customRtp ? `${u.rtp}% (Khusus)` : `${state.globalRtp}% (Global)`;
+    const st = $('profStatusBadge');
+    st.className = u.blocked ? 'chip-tag red' : 'chip-tag';
+    st.textContent = u.blocked ? 'Diblokir' : 'Online';
+  }
+
+  function renderAdmin() {
+    $('admTotalPlayers').textContent = String(state.players.length);
+    $('admOnlineCount').textContent = String(state.players.filter(p => !p.blocked && p.status === 'online').length);
+    $('admBlockedCount').textContent = String(state.players.filter(p => p.blocked).length);
+    $('admTotalBalance').textContent = fmtRp(state.players.reduce((s, p) => s + (Number(p.balance) || 0), 0));
+
+    $('admGlobalRtpSlider').value = String(state.globalRtp);
+    $('admGlobalRtpBadge').textContent = state.globalRtp + '%';
+    $('admGlobalRtpVal').textContent = `${state.globalRtp}% — ${rtpLabelText(state.globalRtp)}`;
+    $('admSyncToggle').classList.toggle('on', state.autoSyncRtp);
+    $('admHeartbeatToggle').classList.toggle('on', state.heartbeatOn);
+    if (document.activeElement !== $('admMarqueeInput')) $('admMarqueeInput').value = state.marquee;
+
+    $('admGameRtpList').innerHTML = GAMES.map(g => {
+      const val = state.gameRtp[g.id] ?? state.globalRtp;
+      return `
+        <div class="rtp-row">
+          <div class="field" style="margin-bottom:0;">
+            <label><span>${esc(g.name)} <small style="color:var(--ink-muted);font-weight:500;">(${esc(g.file)})</small></span><span class="num" id="gameRtpVal_${g.id}">${val}%</span></label>
+            <input type="range" min="40" max="200" step="5" value="${val}" data-game-rtp="${esc(g.id)}">
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const q = ($('admSearchInput').value || '').trim().toLowerCase();
+    const filtered = state.players.filter(p => {
+      if (playerFilter === 'online' && (p.blocked || p.status !== 'online')) return false;
+      if (playerFilter === 'offline' && (p.blocked || p.status === 'online')) return false;
+      if (playerFilter === 'blocked' && !p.blocked) return false;
+      if (q && !p.name.toLowerCase().includes(q) && !p.username.toLowerCase().includes(q)) return false;
+      return true;
+    });
+
+    $('admPlayerList').innerHTML = filtered.length ? filtered.map(p => {
+      const initials = p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('').toUpperCase() || 'P';
+      const dotCls = p.blocked ? 'blocked' : (p.status === 'online' ? '' : 'offline');
+      const badge = p.blocked
+        ? '<span class="chip-tag red" style="padding:2px 7px;font-size:10px;">Diblokir</span>'
+        : (p.status === 'online'
+          ? '<span class="chip-tag" style="padding:2px 7px;font-size:10px;">Online</span>'
+          : '<span class="chip-tag muted" style="padding:2px 7px;font-size:10px;">Offline</span>');
+      return `
+        <div class="player-card">
+          <div class="player-top">
+            <div class="player-info">
+              <div class="pl-avatar">${esc(initials)}</div>
+              <div style="min-width:0;">
+                <div class="pl-name">
+                  <span class="online-dot ${dotCls}"></span>
+                  <span>${esc(p.name)}</span>
+                  ${p.id === state.activeUserId ? '<span class="mini-pill">Sesi</span>' : ''}
+                </div>
+                <div class="pl-meta">@${esc(p.username)} &bull; ${esc(p.blocked ? (p.blockReason || 'Diblokir') : p.activity)}</div>
+              </div>
+            </div>
+            <div class="pl-right"><div class="pl-bal num">${fmtRp(p.balance)}</div><div style="margin-top:3px;">${badge}</div></div>
+          </div>
+          <div class="pl-actions">
+            <button class="btn sm pine" data-act="bal" data-pid="${esc(p.id)}" type="button">+/- Saldo</button>
+            <button class="btn sm" data-act="rtp" data-pid="${esc(p.id)}" type="button">RTP ${p.customRtp ? p.rtp + '%' : 'Global'}</button>
+            <button class="btn sm ${p.blocked ? 'gold' : 'danger'}" data-act="block" data-pid="${esc(p.id)}" type="button">${p.blocked ? 'Buka Blokir' : 'Blokir'}</button>
+          </div>
+        </div>
+      `;
+    }).join('') : '<div style="font-size:12.5px;color:var(--ink-muted);text-align:center;padding:12px 0;">Tidak ada player yang cocok.</div>';
+  }
+
+  function renderNotifs() {
+    $('notifList').innerHTML = state.notifications.length ? state.notifications.map(n => `
+      <div class="tx-item" style="${n.read ? 'opacity:0.65;' : ''}">
+        <div class="tx-left"><div class="tx-title">${esc(n.title)}</div><div class="tx-sub">${esc(n.body)} &bull; ${fmtTime(n.time)}</div></div>
+        ${n.read ? '' : '<span class="chip-tag red" style="font-size:10px;padding:2px 6px;">Baru</span>'}
+      </div>
+    `).join('') : '<div style="font-size:12.5px;color:var(--ink-muted);text-align:center;padding:10px 0;">Belum ada notifikasi.</div>';
+  }
+
+  function renderAll() {
+    if (!state.isLoggedIn) return;
+    renderHome();
+    if (currentTab === 'history') renderHistory();
+    if (currentTab === 'info') renderInfo();
+    if (currentTab === 'profile') renderProfile();
+    if (currentTab === 'admin') renderAdmin();
+  }
+
+  function startHeartbeat() {
+    if (heartbeatTimer) clearInterval(heartbeatTimer);
+    heartbeatTimer = setInterval(() => {
+      if (!state.heartbeatOn) return;
+      const npcs = state.players.filter(p => p.isNpc && !p.blocked);
+      if (!npcs.length) return;
+      const pick = npcs[Math.floor(Math.random() * npcs.length)];
+      const acts = ['Di Beranda', 'Main: Mahjong Ways', 'Main: Koboy', 'Main: Bandit Liar'];
+      if (Math.random() < 0.72) {
+        pick.status = 'online';
+        pick.activity = acts[Math.floor(Math.random() * acts.length)];
+      } else {
+        pick.status = 'offline';
+        pick.activity = 'Terakhir baru saja';
+      }
+      saveState();
+      if (currentTab === 'admin') renderAdmin();
+    }, 5500);
+  }
+
+  /* ===== SINKRON SALDO DARI ADMIN ===== */
+  function refreshBalancesFromStorage() {
+    try {
+      const raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (!d || !Array.isArray(d.players)) return;
+      let changed = false;
+      d.players.forEach(dp => {
+        const p = state.players.find(x => x.id === dp.id);
+        if (!p) return;
+        if (typeof dp.balance === 'number' && p.balance !== dp.balance) { p.balance = dp.balance; changed = true; }
+        if (typeof dp.blocked === 'boolean' && p.blocked !== dp.blocked) { p.blocked = dp.blocked; changed = true; }
+      });
+      if (changed) { saveState(); renderAll(); }
+    } catch (_) {}
+  }
+  window.addEventListener('storage', e => { if (e.key === STORE_KEY) refreshBalancesFromStorage(); });
+  window.addEventListener('focus', refreshBalancesFromStorage);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) refreshBalancesFromStorage(); });
+
+  /* ===== EVENTS ===== */
+  function bindEvents() {
+    // Auth Tabs & Password toggles
+    $('authTabLogin').addEventListener('click', () => setAuthMode('login'));
+    $('authTabRegister').addEventListener('click', () => setAuthMode('register'));
+    document.querySelectorAll('[data-toggle-pw]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const inp = $(btn.dataset.togglePw);
+        if (inp.type === 'password') { inp.type = 'text'; btn.textContent = 'Tutup'; }
+        else { inp.type = 'password'; btn.textContent = 'Lihat'; }
+      });
+    });
+
+
+    // LOGIN SUBMIT
+    $('loginForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const uname = ($('loginUsername').value || '').trim().toLowerCase();
+      const pass = ($('loginPassword').value || '').trim();
+      const err = $('loginErr');
+      err.classList.add('hidden');
+
+      if (!uname || !pass) {
+        err.textContent = 'Username dan password wajib diisi.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      if (uname === ADMIN_USER && pass === ADMIN_PASS) {
+        state.isLoggedIn = true;
+        state.adminAuthed = true;
+        $('loginPassword').value = '';
+        saveState();
+        switchTab('admin');
+        showToast('Login berhasil sebagai Admin simulasi.');
+        return;
+      }
+
+      const found = state.players.find(p => p.username.toLowerCase() === uname);
+      if (!found || found.pass !== pass) {
+        err.textContent = 'Username atau password salah. Cek akun demo di bawah.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      state.isLoggedIn = true;
+      state.activeUserId = found.id;
+      state.pendingGameSync = null;
+      if (!found.blocked) {
+        found.status = 'online';
+        found.activity = 'Di Beranda';
+      }
+      $('loginPassword').value = '';
+      saveState();
+      switchTab('home');
+      showToast(`Selamat datang, ${found.name}!`);
+    });
+
+    // REGISTER SUBMIT
+    $('registerForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const name = ($('regFullName').value || '').trim();
+      const unameRaw = ($('regUsername').value || '').trim().toLowerCase();
+      const uname = unameRaw.replace(/[^a-z0-9_]/g, '');
+      const pass = ($('regPassword').value || '').trim();
+      const pass2 = ($('regPassword2').value || '').trim();
+      const err = $('regErr');
+      err.classList.add('hidden');
+
+      if (!name || name.length < 2) {
+        err.textContent = 'Nama lengkap minimal 2 huruf.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (!uname || uname.length < 3 || uname !== unameRaw) {
+        err.textContent = 'Username min. 3 karakter (hanya huruf kecil, angka, underscore tanpa spasi).';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (uname === ADMIN_USER) {
+        err.textContent = 'Username admin tidak dapat didaftarkan.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (state.players.some(p => p.username.toLowerCase() === uname)) {
+        err.textContent = 'Username sudah dipakai, silakan pilih yang lain.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (pass.length < 4) {
+        err.textContent = 'Password minimal 4 karakter.';
+        err.classList.remove('hidden');
+        return;
+      }
+      if (pass !== pass2) {
+        err.textContent = 'Konfirmasi password tidak cocok.';
+        err.classList.remove('hidden');
+        return;
+      }
+
+      const newId = 'u_' + Date.now();
+      state.players.push({
+        id: newId, name, username: uname, pass,
+        balance: 0, saving: 0, points: 0, member: 'Member Biasa',
+        status: 'online', activity: 'Di Beranda', rtp: state.globalRtp,
+        customRtp: false, blocked: false, blockReason: '', isNpc: false
+      });
+      state.isLoggedIn = true;
+      state.activeUserId = newId;
+      state.pendingGameSync = null;
+      pushTx(newId, 'admin', 'Pendaftaran Akun Baru', `Akun @${uname} aktif (simulasi)`, 0, 'plus');
+      pushNotif('Akun Berhasil Dibuat', `Halo ${name}! Kamu bisa mengisi saldo lewat Isi Saldo / QRIS atau Panel Admin.`);
+      $('regFullName').value = ''; $('regUsername').value = ''; $('regPassword').value = ''; $('regPassword2').value = '';
+      saveState();
+      switchTab('home');
+      showToast(`Akun ${name} berhasil dibuat!`);
+    });
+
+    // Nav & top header
+    document.querySelectorAll('.nav-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+    $('profileHeaderBtn').addEventListener('click', () => switchTab('profile'));
+    $('seeAllHistoryBtn').addEventListener('click', () => switchTab('history'));
+    $('crownBtn').addEventListener('click', () => switchTab('admin'));
+    $('openAdminFromProfBtn').addEventListener('click', () => switchTab('admin'));
+    const toggleAppFullscreen = () => {
+      const doc = document;
+      const el = doc.documentElement;
+      const isFs = doc.fullscreenElement || doc.webkitFullscreenElement;
+      try {
+        if (!isFs) {
+          if (el.requestFullscreen) el.requestFullscreen().catch(() => {});
+          else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        } else {
+          if (doc.exitFullscreen) doc.exitFullscreen().catch(() => {});
+          else if (doc.webkitExitFullscreen) doc.webkitExitFullscreen();
+        }
+      } catch (_) {}
+    };
+    const fsHomeBtn = $('fsHomeBtn');
+    if (fsHomeBtn) fsHomeBtn.addEventListener('click', toggleAppFullscreen);
+    const adminFsBtn = $('adminFsBtn');
+    if (adminFsBtn) adminFsBtn.addEventListener('click', toggleAppFullscreen);
+    const syncFsLabel = () => {
+      const isFs = !!(document.fullscreenElement || document.webkitFullscreenElement);
+      if (adminFsBtn) adminFsBtn.textContent = isFs ? 'Keluar Full' : 'Layar Penuh';
+    };
+    document.addEventListener('fullscreenchange', syncFsLabel);
+    document.addEventListener('webkitfullscreenchange', syncFsLabel);
+    $('adminBackBtn').addEventListener('click', () => switchTab('home'));
+    $('adminLogoutBtn').addEventListener('click', doLogout);
+    $('logoutBtn').addEventListener('click', doLogout);
+    $('openSwitchAcctBtn').addEventListener('click', () => {
+      state.isLoggedIn = false;
+      state.pendingGameSync = null;
+      saveState();
+      setAuthMode('login');
+      switchTab('auth');
+    });
+
+    $('bellBtn').addEventListener('click', () => { renderNotifs(); openModal('modalNotif'); });
+    $('markReadBtn').addEventListener('click', () => {
+      state.notifications.forEach(n => { n.read = true; });
+      saveState(); renderNotifs(); renderHome();
+      showToast('Semua notifikasi ditandai dibaca.');
+    });
+    $('poinBtn').addEventListener('click', () => { const u = getActiveUser(); showToast(`Poin simulasi ${u.name}: ${u.points} Poin.`); });
+    $('eyeBtn').addEventListener('click', () => { state.hideBalance = !state.hideBalance; saveState(); renderHome(); });
+    $('refreshBtn').addEventListener('click', () => {
+      const btn = $('refreshBtn'); btn.classList.remove('spin'); void btn.offsetWidth; btn.classList.add('spin');
+      const pulled = pullPendingGameResult(false); renderAll();
+      if (!pulled) showToast('Saldo sudah terbaru.');
+    });
+
+    // Quick actions
+    $('actTopup').addEventListener('click', () => { if (ensureNotBlocked()) openModal('modalTopup'); });
+    $('actWithdraw').addEventListener('click', () => { if (ensureNotBlocked()) openModal('modalWithdraw'); });
+    $('actTransfer').addEventListener('click', () => {
+      if (!ensureNotBlocked()) return;
+      const u = getActiveUser();
+      const targets = state.players.filter(p => p.id !== u.id);
+      $('tfTargetSelect').innerHTML = targets.map(t => `<option value="${esc(t.id)}">${esc(t.name)} (@${esc(t.username)})${t.blocked ? ' — Diblokir' : ''}</option>`).join('');
+      openModal('modalTransfer');
+    });
+    $('actMerchant').addEventListener('click', () => openModal('modalMerchant'));
+    $('qrisFabBtn').addEventListener('click', () => { if (ensureNotBlocked()) openModal('modalQris'); });
+    $('merchantOpenQrisBtn').addEventListener('click', () => { closeModal('modalMerchant'); if (ensureNotBlocked()) openModal('modalQris'); });
+    $('merchantOpenAdminBtn').addEventListener('click', () => { closeModal('modalMerchant'); switchTab('admin'); });
+
+    document.querySelectorAll('[data-close]').forEach(btn => btn.addEventListener('click', () => closeModal(btn.dataset.close)));
+    document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd) bd.classList.remove('open'); }));
+
+    $('gameListContainer').addEventListener('click', e => {
+      const card = e.target.closest('[data-launch]');
+      if (card) launchGame(card.dataset.launch);
+    });
+
+    document.querySelectorAll('[data-topup-val]').forEach(btn => btn.addEventListener('click', () => { $('topupAmount').value = btn.dataset.topupVal; }));
+    $('topupSubmit').addEventListener('click', () => {
+      if (!ensureNotBlocked()) return;
+      const amt = Math.floor(Number($('topupAmount').value));
+      const target = $('topupTarget').value;
+      const method = $('topupMethod').value;
+      if (!amt || amt < 1000) { showToast('Minimal isi saldo Rp 1.000.'); return; }
+      const u = getActiveUser();
+      if (target === 'saving') u.saving += amt; else u.balance += amt;
+      u.points += Math.floor(amt / 10000);
+      pushTx(u.id, 'topup', target === 'saving' ? 'Isi Tabungan Utama' : 'Isi Saldo Aktif', method, amt, 'plus');
+      if (target === 'balance' && state.pendingGameSync && state.pendingGameSync.userId === u.id) state.pendingGameSync.sentBalance = u.balance;
+      saveState(); closeModal('modalTopup'); renderAll();
+      showToast(`${fmtRp(amt)} ditambahkan (simulasi).`);
+    });
+
+    $('qrisDemoPayBtn').addEventListener('click', () => {
+      if (!ensureNotBlocked()) return;
+      const amt = Math.floor(Number($('qrisAmount').value));
+      if (!amt || amt < 1000) { showToast('Minimal nominal Rp 1.000.'); return; }
+      const u = getActiveUser(); u.balance += amt; u.points += Math.floor(amt / 10000);
+      pushTx(u.id, 'topup', 'QRIS Simulasi Masuk', 'Pembayaran demo berhasil', amt, 'plus');
+      saveState(); closeModal('modalQris'); renderAll();
+      showToast(`QRIS demo masuk ${fmtRp(amt)}.`);
+    });
+
+    $('tfSubmit').addEventListener('click', () => {
+      if (!ensureNotBlocked()) return;
+      const u = getActiveUser(); const target = getPlayerById($('tfTargetSelect').value);
+      const amt = Math.floor(Number($('tfAmount').value));
+      const note = ($('tfNote').value || '').trim() || 'Transfer simulasi';
+      if (!target) { showToast('Pilih akun tujuan.'); return; }
+      if (target.blocked) { showToast('Akun tujuan sedang diblokir.'); return; }
+      if (!amt || amt <= 0) { showToast('Nominal tidak valid.'); return; }
+      if (u.balance < amt) { showToast('Saldo tidak mencukupi.'); return; }
+      u.balance -= amt; target.balance += amt;
+      pushTx(u.id, 'transfer', `Transfer ke ${target.name}`, note, amt, 'minus');
+      pushTx(target.id, 'transfer', `Terima dari ${u.name}`, note, amt, 'plus');
+      saveState(); $('tfAmount').value = ''; $('tfNote').value = '';
+      closeModal('modalTransfer'); renderAll();
+      showToast(`Berhasil kirim ${fmtRp(amt)} ke ${target.name}.`);
+    });
+
+    $('wdSubmit').addEventListener('click', () => {
+      if (!ensureNotBlocked()) return;
+      const u = getActiveUser(); const amt = Math.floor(Number($('wdAmount').value));
+      const method = $('wdMethod').value; const acc = ($('wdAccount').value || '').trim() || '08xxxxxxxx';
+      if (!amt || amt < 1000) { showToast('Minimal tarik tunai Rp 1.000.'); return; }
+      if (u.balance < amt) { showToast('Saldo tidak mencukupi.'); return; }
+      u.balance -= amt;
+      pushTx(u.id, 'withdraw', `Tarik Tunai (${method})`, `Tujuan ${acc} (simulasi)`, amt, 'minus');
+      saveState(); $('wdAmount').value = ''; closeModal('modalWithdraw'); renderAll();
+      showToast(`Tarik tunai ${fmtRp(amt)} diproses (simulasi).`);
+    });
+
+    $('historyFilterRow').addEventListener('click', e => {
+      const chip = e.target.closest('[data-hfilter]');
+      if (!chip) return;
+      historyFilter = chip.dataset.hfilter;
+      $('historyFilterRow').querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderHistory();
+    });
+
+    function doFullReset() {
+      if (!confirm('Reset seluruh data akun, saldo, riwayat, dan RTP simulasi ke awal?')) return;
+      localStorage.removeItem(STORE_KEY);
+      state = createDefaultState();
+      saveState();
+      setAuthMode('login');
+      switchTab('auth');
+      showToast('Data simulasi direset.');
+    }
+    $('profResetBtn').addEventListener('click', doFullReset);
+    $('admResetAllBtn').addEventListener('click', doFullReset);
+
+    // Admin login popup
+    $('admLoginSubmit').addEventListener('click', () => {
+      const u = ($('admLoginUser').value || '').trim();
+      const p = ($('admLoginPass').value || '').trim();
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        state.adminAuthed = true; saveState();
+        $('admLoginPass').value = ''; closeModal('modalAdminLogin');
+        switchTab('admin'); showToast('Masuk sebagai Admin simulasi.');
+      } else {
+        const err = $('admLoginErr');
+        err.textContent = 'Username atau password salah.';
+        err.classList.remove('hidden');
+      }
+    });
+
+    // Admin RTP
+    $('admGlobalRtpSlider').addEventListener('input', e => {
+      const val = Number(e.target.value);
+      state.globalRtp = val;
+      $('admGlobalRtpBadge').textContent = val + '%';
+      $('admGlobalRtpVal').textContent = `${val}% — ${rtpLabelText(val)}`;
+      GAMES.forEach(g => { state.gameRtp[g.id] = val; });
+      saveState();
+      if (state.autoSyncRtp) syncAllGamesFromHub(false);
+      renderAdmin();
+    });
+    document.querySelectorAll('[data-rtp-preset]').forEach(btn => btn.addEventListener('click', () => {
+      const val = Number(btn.dataset.rtpPreset);
+      state.globalRtp = val;
+      GAMES.forEach(g => { state.gameRtp[g.id] = val; });
+      saveState();
+      if (state.autoSyncRtp) syncAllGamesFromHub(false);
+      renderAdmin();
+      showToast(`RTP Global diatur ke ${val}%.`);
+    }));
+    $('admGameRtpList').addEventListener('input', e => {
+      const sl = e.target.closest('[data-game-rtp]');
+      if (!sl) return;
+      const gid = sl.dataset.gameRtp; const val = Number(sl.value);
+      state.gameRtp[gid] = val;
+      const lbl = $('gameRtpVal_' + gid); if (lbl) lbl.textContent = val + '%';
+      saveState();
+      if (state.autoSyncRtp) syncAllGamesFromHub(false);
+    });
+    $('admSyncToggle').addEventListener('click', () => {
+      state.autoSyncRtp = !state.autoSyncRtp; saveState(); renderAdmin();
+      showToast(state.autoSyncRtp ? 'Sinkronisasi RTP otomatis aktif.' : 'Sinkronisasi otomatis dimatikan.');
+    });
+    $('admApplyAllRtpBtn').addEventListener('click', () => {
+      syncAllGamesFromHub(true);
+      pushTx(state.activeUserId, 'admin', 'Update RTP Game Lokal', `Global ${state.globalRtp}% diterapkan ke 3 game`, 0, 'plus');
+      saveState();
+    });
+    $('admSaveMarqueeBtn').addEventListener('click', () => {
+      const txt = ($('admMarqueeInput').value || '').trim();
+      if (!txt) { showToast('Teks pengumuman tidak boleh kosong.'); return; }
+      state.marquee = txt; pushNotif('Pengumuman Diperbarui', txt); saveState();
+      showToast('Teks bilah INFO disimpan.');
+    });
+    $('admHeartbeatToggle').addEventListener('click', () => {
+      state.heartbeatOn = !state.heartbeatOn; saveState(); renderAdmin();
+      showToast(state.heartbeatOn ? 'Simulasi online otomatis aktif.' : 'Simulasi online dijeda.');
+    });
+    $('admSearchInput').addEventListener('input', renderAdmin);
+    $('admFilterChips').addEventListener('click', e => {
+      const chip = e.target.closest('[data-pfilter]'); if (!chip) return;
+      playerFilter = chip.dataset.pfilter;
+      $('admFilterChips').querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c === chip));
+      renderAdmin();
+    });
+
+    $('admPlayerList').addEventListener('click', e => {
+      const btn = e.target.closest('[data-act]'); if (!btn) return;
+      const pid = btn.dataset.pid; const act = btn.dataset.act;
+      const pl = getPlayerById(pid); if (!pl) return;
+      selectedAdminPlayerId = pid;
+      if (act === 'bal') {
+        $('admBalTitle').textContent = `Saldo: ${pl.name}`;
+        $('admBalCurrent').textContent = fmtRp(pl.balance);
+        $('admBalAmount').value = '50000';
+        openModal('modalAdmBal');
+      } else if (act === 'rtp') {
+        $('admRtpTitle').textContent = `RTP: ${pl.name}`;
+        admRtpCustomDraft = !!pl.customRtp;
+        $('admRtpCustomToggle').classList.toggle('on', admRtpCustomDraft);
+        $('admRtpSlider').value = String(pl.rtp || state.globalRtp);
+        $('admRtpVal').textContent = `${$('admRtpSlider').value}% — ${rtpLabelText(Number($('admRtpSlider').value))}`;
+        openModal('modalAdmRtp');
+      } else if (act === 'block') {
+        if (pl.blocked) {
+          pl.blocked = false; pl.blockReason = ''; pl.status = 'online'; pl.activity = 'Di Beranda';
+          pushTx(pl.id, 'admin', 'Blokir Akun Dibuka', `Admin membuka blokir @${pl.username}`, 0, 'plus');
+          saveState(); renderAdmin(); showToast(`Akun ${pl.name} dibuka kembali.`);
+        } else {
+          $('admBlockTitle').textContent = `Blokir: ${pl.name}`;
+          $('admBlockReason').value = 'Simulasi moderasi akun';
+          openModal('modalAdmBlock');
+        }
+      }
+    });
+
+    document.querySelectorAll('[data-adm-bal-val]').forEach(btn => btn.addEventListener('click', () => { $('admBalAmount').value = btn.dataset.admBalVal; }));
+    function applyAdminBalance(mode) {
+      const pl = getPlayerById(selectedAdminPlayerId); if (!pl) return;
+      const amt = Math.max(0, Math.floor(Number($('admBalAmount').value) || 0));
+      let delta = 0;
+      if (mode === 'add') { pl.balance += amt; delta = amt; }
+      else if (mode === 'sub') { const realSub = Math.min(pl.balance, amt); pl.balance -= realSub; delta = -realSub; }
+      else if (mode === 'set') { delta = amt - pl.balance; pl.balance = amt; }
+      if (pl.id === state.activeUserId && state.pendingGameSync && state.pendingGameSync.userId === pl.id) {
+        state.pendingGameSync.sentBalance = pl.balance;
+      }
+      pushTx(pl.id, 'admin', mode === 'add' ? 'Tambah Saldo (Admin)' : (mode === 'sub' ? 'Kurangi Saldo (Admin)' : 'Penyesuaian Saldo (Admin)'), `Untuk @${pl.username} (simulasi)`, Math.abs(delta), delta >= 0 ? 'plus' : 'minus');
+      if (pl.id === state.activeUserId && delta > 0) pushNotif('Saldo Ditambahkan Admin', `Saldo simulasi kamu bertambah ${fmtRp(delta)}.`);
+      saveState(); closeModal('modalAdmBal'); renderAdmin();
+      showToast(`Saldo ${pl.name}: ${fmtRp(pl.balance)}`);
+    }
+    $('admBalAddBtn').addEventListener('click', () => applyAdminBalance('add'));
+    $('admBalSubBtn').addEventListener('click', () => applyAdminBalance('sub'));
+    $('admBalSetBtn').addEventListener('click', () => applyAdminBalance('set'));
+
+    $('admRtpCustomToggle').addEventListener('click', () => { admRtpCustomDraft = !admRtpCustomDraft; $('admRtpCustomToggle').classList.toggle('on', admRtpCustomDraft); });
+    $('admRtpSlider').addEventListener('input', e => { const v = Number(e.target.value); $('admRtpVal').textContent = `${v}% — ${rtpLabelText(v)}`; });
+    $('admRtpSaveBtn').addEventListener('click', () => {
+      const pl = getPlayerById(selectedAdminPlayerId); if (!pl) return;
+      pl.customRtp = admRtpCustomDraft; pl.rtp = Number($('admRtpSlider').value);
+      pushTx(pl.id, 'admin', 'Ubah RTP Player', pl.customRtp ? `RTP khusus @${pl.username}: ${pl.rtp}%` : `@${pl.username} kembali ke RTP Global`, 0, 'plus');
+      saveState(); if (state.autoSyncRtp && pl.id === state.activeUserId) syncAllGamesFromHub(false);
+      closeModal('modalAdmRtp'); renderAdmin(); showToast(`RTP ${pl.name} diperbarui.`);
+    });
+    $('admBlockConfirmBtn').addEventListener('click', () => {
+      const pl = getPlayerById(selectedAdminPlayerId); if (!pl) return;
+      const reason = ($('admBlockReason').value || '').trim() || 'Simulasi moderasi akun';
+      pl.blocked = true; pl.blockReason = reason; pl.activity = 'Diblokir oleh Admin';
+      pushTx(pl.id, 'admin', 'Akun Diblokir (Simulasi)', reason, 0, 'minus');
+      saveState(); closeModal('modalAdmBlock'); renderAdmin(); showToast(`Akun ${pl.name} diblokir (simulasi).`);
+    });
+
+    $('admAddPlayerBtn').addEventListener('click', () => openModal('modalAdmNewPlayer'));
+    $('newPlSubmit').addEventListener('click', () => {
+      const name = ($('newPlName').value || '').trim();
+      const user = ($('newPlUser').value || '').trim().toLowerCase().replace(/[^a-z0-9_]/g, '');
+      const pass = ($('newPlPass').value || '').trim() || '123456';
+      const bal = Math.max(0, Math.floor(Number($('newPlBal').value) || 0));
+      const status = $('newPlStatus').value;
+      if (!name || !user) { showToast('Nama dan username wajib diisi.'); return; }
+      if (state.players.some(p => p.username === user)) { showToast('Username sudah ada.'); return; }
+      state.players.push({
+        id: 'u_' + Date.now(), name, username: user, pass, balance: bal, saving: 0, points: 0,
+        member: 'Member Biasa', status, activity: status === 'online' ? 'Di Beranda' : 'Offline',
+        rtp: state.globalRtp, customRtp: false, blocked: false, blockReason: '', isNpc: true
+      });
+      saveState(); $('newPlName').value = ''; $('newPlUser').value = ''; closeModal('modalAdmNewPlayer');
+      renderAdmin(); showToast(`Player ${name} ditambahkan.`);
+    });
+
+    window.addEventListener('pageshow', () => { if (state.isLoggedIn && pullPendingGameResult(true)) renderAll(); });
+    window.addEventListener('focus', () => { if (state.isLoggedIn && pullPendingGameResult(true)) renderAll(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && state.isLoggedIn && pullPendingGameResult(true)) renderAll(); });
+  }
+
+  /* ===== BOOT ===== */
+  if (state.isLoggedIn) pullPendingGameResult(true);
+  updateClockWidgets();
+  setInterval(updateClockWidgets, 1000);
+  bindEvents();
+  startHeartbeat();
+  switchTab(state.isLoggedIn ? (currentTab === 'auth' ? 'home' : currentTab) : 'auth');
+})();
+</script>
+</body>
+</html>
