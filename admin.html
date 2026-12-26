@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — SanPay Hub</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, sans-serif; background: #141008; color: #f3e9d2; padding: 14px; }
+  h1 { font-size: 18px; color: #f5c66b; margin: 0 0 12px; }
+  h2 { font-size: 15px; color: #f5c66b; margin: 0 0 10px; }
+  .card { background: #24180c; border: 1px solid #5c4a24; border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+  .muted { color: #b9a77c; font-size: 13px; }
+  input, select { background: #140d05; color: #f3e9d2; border: 1px solid #6b5628; border-radius: 8px; padding: 9px 10px; font-size: 14px; width: 100%; }
+  button { background: #e0a93b; color: #1b1105; border: 0; border-radius: 8px; padding: 9px 12px; font-weight: 700; font-size: 14px; cursor: pointer; }
+  button.ghost { background: transparent; color: #f5c66b; border: 1px solid #6b5628; }
+  button:disabled { opacity: .5; cursor: default; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .row > * { flex: 1 1 120px; }
+  .row > button { flex: 0 0 auto; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid #3a2b12; vertical-align: middle; }
+  th { color: #b9a77c; font-weight: 600; font-size: 12px; }
+  .amt { font-weight: 700; color: #7ee07e; white-space: nowrap; }
+  .msg { font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .ok { color: #7ee07e; } .err { color: #ff8a80; }
+  .hidden { display: none !important; }
+  #login { max-width: 340px; margin: 60px auto; }
+  .stat { font-size: 22px; font-weight: 700; color: #f5c66b; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="card hidden">
+  <h1>Login Admin</h1>
+  <div class="row" style="flex-direction:column;align-items:stretch">
+    <input id="lUser" placeholder="Username" autocomplete="username">
+    <input id="lPass" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="lBtn">Masuk</button>
+    <div id="lMsg" class="msg err"></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="app" class="hidden">
+  <h1>Panel Admin — SanPay Hub</h1>
+  <div id="status" class="muted" style="margin-bottom:12px">Menghubungkan ke Firebase...</div>
+
+  <div class="card">
+    <h2>Pantau</h2>
+    <div class="row">
+      <div><div class="muted">Jumlah pemain</div><div class="stat" id="stPlayers">0</div></div>
+      <div><div class="muted">Total saldo</div><div class="stat" id="stTotal">Rp 0</div></div>
+      <div><div class="muted">RTP global</div><div class="stat" id="stRtp">100%</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Pemain &amp; Saldo</h2>
+    <table>
+      <thead><tr><th>Nama</th><th>Saldo</th><th>Isi / Atur saldo</th></tr></thead>
+      <tbody id="playersBody"><tr><td colspan="3" class="muted">Belum ada pemain.</td></tr></tbody>
+    </table>
+    <div class="msg" id="balMsg"></div>
+  </div>
+
+  <div class="card">
+    <h2>Pengaturan RTP</h2>
+    <div class="muted">RTP global (bias menang): <span id="rtpLabel">100</span>%</div>
+    <input id="rtpGlobal" type="range" min="0" max="200" step="1" value="100" style="margin:8px 0">
+    <div class="row" style="margin-top:6px">
+      <button id="rtpSave">Simpan RTP global</button>
+    </div>
+    <div class="muted" style="margin:14px 0 6px">RTP per game (kosongkan = ikut global)</div>
+    <div id="gameRtp"></div>
+    <div class="msg" id="rtpMsg"></div>
+  </div>
+
+  <div class="row" style="justify-content:space-between">
+    <span class="muted" id="lastSync"></span>
+    <button class="ghost" id="logoutBtn">Keluar</button>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js" type="module"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyCWPUPglCJ6W-iNkk1Ji1zbv5WXoz2JvkU",
+  authDomain: "reza-71dc6.firebaseapp.com",
+  projectId: "reza-71dc6",
+  storageBucket: "reza-71dc6.firebasestorage.app",
+  messagingSenderId: "658047978220",
+  appId: "1:658047978220:web:3214a107942ec0452833c9"
+};
+// Login admin (ganti sesuai keinginan)
+const ADMIN_USER = "admin";
+const ADMIN_PASS = "admin123";
+
+// Kunci data yang dipakai index & game (sama dengan localStorage di halaman index)
+const HUB_KEY = "sanpay_hub_sim_v1";
+const ARC_KEY = "ARCADE_STORE_V1";
+const GAMES = { mahjong: "Mahjong Ways", koboy: "Koboy", bandit: "Bandit Liar" };
+
+const $ = id => document.getElementById(id);
+const fmt = n => "Rp " + Math.round(Number(n) || 0).toLocaleString("id-ID");
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let db, ref, kv = {}, hub = { players: [], activeUserId: null }, arc = { globalRtpBias: 100, games: {} };
+let busy = false;
+
+// ---------- LOGIN ----------
+function showLogin() { $("login").classList.remove("hidden"); $("app").classList.add("hidden"); }
+function showApp() { $("login").classList.add("hidden"); $("app").classList.remove("hidden"); }
+function tryLogin() {
+  if ($("lUser").value.trim() === ADMIN_USER && $("lPass").value === ADMIN_PASS) {
+    sessionStorage.setItem("ADMIN_OK", "1");
+    start();
+  } else {
+    $("lMsg").textContent = "Username atau password salah.";
+  }
+}
+$("lBtn").onclick = tryLogin;
+$("lPass").addEventListener("keydown", e => { if (e.key === "Enter") tryLogin(); });
+$("logoutBtn").onclick = () => { sessionStorage.removeItem("ADMIN_OK"); location.reload(); };
+
+// ---------- FIREBASE ----------
+async function connect() {
+  const app = initializeApp(FIREBASE_CONFIG);
+  const auth = getAuth(app);
+  await signInAnonymously(auth);
+  db = getFirestore(app);
+  ref = doc(db, "sim", "shared");
+  onSnapshot(ref, snap => {
+    if (!snap.exists()) return;
+    if (busy) return; // jangan timpa tampilan saat sedang menyimpan
+    load(snap.data().kv || {});
+  }, err => setStatus("Gagal membaca data: " + err.message, true));
+  const snap = await getDoc(ref);
+  if (!snap.exists()) {
+    setStatus("Data belum ada. Buka index.html sekali dulu agar data dibuat.", true);
+    return;
+  }
+  load(snap.data().kv || {});
+  setStatus("Terhubung ke Firebase.");
+}
+
+function load(newKv) {
+  kv = newKv;
+  try { hub = JSON.parse(kv[HUB_KEY] || "null") || { players: [], activeUserId: null }; } catch (_) { hub = { players: [] }; }
+  try { arc = JSON.parse(kv[ARC_KEY] || "null") || { globalRtpBias: 100, games: {} }; } catch (_) { arc = { globalRtpBias: 100, games: {} }; }
+  if (!Array.isArray(hub.players)) hub.players = [];
+  if (!arc.games) arc.games = {};
+  render();
+}
+
+async function save(changes, msgEl) {
+  busy = true;
+  try {
+    const patch = { updated: serverTimestamp() };
+    for (const [key, obj] of Object.entries(changes)) patch["kv." + key] = JSON.stringify(obj);
+    await updateDoc(ref, patch);
+    msgEl.className = "msg ok"; msgEl.textContent = "Tersimpan.";
+    return true;
+  } catch (e) {
+    msgEl.className = "msg err"; msgEl.textContent = "Gagal menyimpan: " + e.message;
+    return false;
+  } finally {
+    setTimeout(() => { busy = false; }, 800);
+  }
+}
+
+// ---------- RENDER ----------
+function render() {
+  const players = hub.players;
+  const total = players.reduce((s, p) => s + (Number(p.balance) || 0), 0);
+  $("stPlayers").textContent = players.length;
+  $("stTotal").textContent = fmt(total);
+  $("stRtp").textContent = (arc.globalRtpBias ?? 100) + "%";
+  $("lastSync").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID");
+
+  $("playersBody").innerHTML = players.length ? players.map(p => `
+    <tr data-id="${esc(p.id)}">
+      <td>${esc(p.name || p.username || p.id)}<div class="muted">${esc(p.username || "")}</div></td>
+      <td class="amt">${fmt(p.balance)}</td>
+      <td>
+        <div class="row">
+          <input type="number" class="amtIn" placeholder="Jumlah (Rp)" min="0" step="1000">
+          <button data-act="add">+ Tambah</button>
+          <button class="ghost" data-act="set">Set</button>
+        </div>
+      </td>
+    </tr>`).join("") : `<tr><td colspan="3" class="muted">Belum ada pemain.</td></tr>`;
+
+  $("rtpGlobal").value = arc.globalRtpBias ?? 100;
+  $("rtpLabel").textContent = arc.globalRtpBias ?? 100;
+  $("gameRtp").innerHTML = Object.entries(GAMES).map(([id, name]) => {
+    const g = arc.games[id] || {};
+    const v = g.rtpOverride == null ? "" : g.rtpOverride;
+    return `<div class="row" style="margin-bottom:8px"><div style="flex:0 0 130px">${esc(name)}</div>
+      <input type="number" data-game="${id}" min="0" max="200" placeholder="ikut global" value="${v}"></div>`;
+  }).join("");
+}
+
+// ---------- AKSI SALDO ----------
+$("playersBody").addEventListener("click", async e => {
+  const btn = e.target.closest("button[data-act]");
+  if (!btn) return;
+  const tr = btn.closest("tr");
+  const id = tr.dataset.id;
+  const amt = Math.floor(Number(tr.querySelector(".amtIn").value));
+  if (!(amt >= 0) || tr.querySelector(".amtIn").value === "") { $("balMsg").className = "msg err"; $("balMsg").textContent = "Isi jumlah dulu."; return; }
+  const p = hub.players.find(x => x.id === id);
+  if (!p) return;
+  const old = Number(p.balance) || 0;
+  p.balance = btn.dataset.act === "add" ? old + amt : amt;
+  const ok = await save({ [HUB_KEY]: hub }, $("balMsg"));
+  if (!ok) { p.balance = old; }
+  render();
+  $("balMsg").textContent = ok ? `Saldo ${p.name || p.username} sekarang ${fmt(p.balance)}.` : $("balMsg").textContent;
+});
+
+// ---------- AKSI RTP ----------
+$("rtpGlobal").addEventListener("input", () => { $("rtpLabel").textContent = $("rtpGlobal").value; });
+$("rtpSave").onclick = async () => {
+  arc.globalRtpBias = Number($("rtpGlobal").value);
+  document.querySelectorAll("input[data-game]").forEach(inp => {
+    const id = inp.dataset.game;
+    arc.games[id] = arc.games[id] || {};
+    arc.games[id].rtpOverride = inp.value === "" ? null : Number(inp.value);
+  });
+  const ok = await save({ [ARC_KEY]: arc }, $("rtpMsg"));
+  if (ok) render();
+};
+
+function setStatus(text, isErr) {
+  $("status").textContent = text;
+  $("status").className = isErr ? "err" : "muted";
+}
+
+// ---------- START ----------
+async function start() {
+  showApp();
+  try { await connect(); }
+  catch (e) { setStatus("Gagal terhubung: " + e.message, true); }
+}
+
+if (sessionStorage.getItem("ADMIN_OK") === "1") start(); else showLogin();
+</script>
+</body>
+</html>
