@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="firebase-sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Bandit Liar — Prototipe HTML</title>
+<style>
+  :root {
+    --sky-dark: #1d1233;
+    --sky-mid: #3a1f52;
+    --wood-red: #692313;
+    --wood-dark: #361009;
+    --gold-hi: #fff2a8;
+    --gold: #f5b935;
+    --gold-dark: #7d4906;
+    --teal: #1d7580;
+    --crimson: #cf2334;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-fest: Georgia, "Times New Roman", serif;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100dvh; overflow: hidden;
+    background: #12081c; font-family: var(--font-ui);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .cabinet {
+    position: relative; width: 100%; max-width: 440px; height: 100dvh; max-height: 920px;
+    display: flex; flex-direction: column; overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 18%, #6e355c 0%, #31173b 48%, #160a21 100%);
+    box-shadow: 0 0 42px rgba(0,0,0,0.9);
+  }
+  .cabinet.free-spin {
+    background:
+      radial-gradient(circle at 50% 18%, #82531c 0%, #4a1e3e 46%, #1c0c24 100%);
+  }
+
+  /* Papel picado bunting */
+  .bunting {
+    position: absolute; top: 0; left: 0; width: 100%; height: 24px; pointer-events: none; z-index: 3;
+  }
+  .bunting-bot {
+    position: absolute; bottom: 0; left: 0; width: 100%; height: 22px; pointer-events: none; z-index: 2;
+  }
+
+  /* Header + Revolver Cylinder Drum + Skull */
+  .top-header {
+    position: relative; height: 146px; flex-shrink: 0;
+    display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+    padding-bottom: 0; overflow: visible; z-index: 5;
+  }
+  .hdr-btn {
+    position: absolute; top: 14px; z-index: 10; width: 40px; height: 40px; border-radius: 50%;
+    border: 2.5px solid #ffd875; cursor: pointer; display: grid; place-items: center; padding: 0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);
+  }
+  .hdr-btn:active { transform: scale(0.92); }
+  .hdr-btn.menu-btn { left: 12px; background: radial-gradient(circle at 35% 30%, #37c7cf, #126d78 72%, #083d45); }
+  .hdr-btn.info-btn { right: 12px; background: radial-gradient(circle at 35% 30%, #4d9cff, #1956c7 72%, #0d327d); border-color: #d9e8ff; }
+
+  .drum-wrap {
+    position: relative; width: 256px; height: 108px; display: flex; align-items: center; justify-content: center;
+    margin-bottom: -14px;
+  }
+  .revolver-drum {
+    position: relative; width: 232px; height: 82px; border-radius: 50% / 90% 90% 10% 10%;
+    background:
+      radial-gradient(circle at 50% 60%, #4a3f4a 0%, #241e26 65%, #110d14 100%);
+    border: 3px solid #d4a444;
+    border-bottom: none;
+    box-shadow: 0 -4px 20px rgba(255,190,60,0.22), inset 0 4px 12px rgba(255,230,140,0.25);
+    display: grid; grid-template-columns: 1fr 1.2fr 1fr; align-items: center;
+    padding: 0 10px 8px;
+  }
+  .d-chamber {
+    margin: 0 auto; width: 58px; height: 58px; border-radius: 50%;
+    background: radial-gradient(circle at 38% 32%, #47392c, #17120e);
+    border: 3px solid #b5832c;
+    display: grid; place-items: center;
+    font-family: var(--font-fest); font-size: 21px; font-weight: 900; color: #b58b4e;
+    text-shadow: 0 2px 3px rgba(0,0,0,0.9);
+    box-shadow: inset 0 3px 8px rgba(0,0,0,0.85);
+    transition: transform 0.24s cubic-bezier(0.22,1.4,0.36,1), color 0.2s;
+  }
+  .d-chamber.side { opacity: 0.78; transform: scale(0.84) translateY(8px); }
+  .d-chamber.active {
+    width: 68px; height: 68px; font-size: 28px; color: #fff294;
+    background: radial-gradient(circle at 35% 30%, #9c6216, #381e06);
+    border-color: #ffe570;
+    box-shadow: 0 0 18px rgba(255,210,70,0.85), inset 0 2px 6px rgba(255,245,170,0.5);
+  }
+  .d-chamber.pop { animation: dPop 0.34s cubic-bezier(0.22,1.4,0.36,1); }
+  @keyframes dPop { 0% { transform: scale(0.7); } 100% { transform: scale(1); } }
+
+  .sombrero-skull {
+    position: absolute; bottom: -8px; left: 50%; transform: translateX(-50%);
+    width: 112px; height: 64px; pointer-events: none; z-index: 8;
+    filter: drop-shadow(0 3px 6px rgba(0,0,0,0.8));
+  }
+
+  /* Marquee Banner */
+  .banner-wrap {
+    position: relative; height: 38px; flex-shrink: 0; z-index: 9;
+    background: linear-gradient(180deg, #4f1d10 0%, #331008 100%);
+    border-top: 2px solid #d49838; border-bottom: 2px solid #b57924;
+    display: flex; align-items: center; justify-content: center; overflow: hidden;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.6);
+  }
+  .marquee-track {
+    white-space: nowrap; display: inline-block; padding-left: 100%;
+    color: #ffe699; font-size: 13px; font-weight: 800; letter-spacing: 0.05em;
+    text-shadow: 0 1.5px 2px rgba(0,0,0,0.9);
+    animation: mScroll 16s linear infinite;
+  }
+  @keyframes mScroll { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
+  .win-text {
+    display: none; font-family: var(--font-fest); font-size: 20px; font-weight: 900;
+    color: #fff294; text-shadow: 0 2px 0 #703500, 0 0 12px rgba(255,195,40,0.9);
+    letter-spacing: 0.05em;
+  }
+  .banner-wrap.has-win .marquee-track { display: none; }
+  .banner-wrap.has-win .win-text { display: block; }
+
+  /* Main 5x4 Board */
+  .board-wrap {
+    position: relative; flex: 1 1 auto; min-height: 296px;
+    display: flex; align-items: stretch; justify-content: center;
+    padding: 4px 10px 8px;
+    background:
+      linear-gradient(90deg, rgba(84,30,52,0.75) 0%, rgba(30,13,38,0.28) 12%, rgba(20,10,28,0.32) 88%, rgba(84,30,52,0.75) 100%);
+    overflow: hidden;
+  }
+  .board-frame {
+    position: relative; width: 100%; height: 100%;
+    display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px;
+    padding: 2px; border-radius: 6px;
+    background: rgba(20, 9, 26, 0.72);
+    border: 2px solid #8a5628;
+    box-shadow: inset 0 0 16px rgba(0,0,0,0.7);
+    overflow: hidden;
+  }
+  .reel-col {
+    position: relative; height: 100%; overflow: hidden; border-radius: 4px;
+    background: rgba(16, 10, 26, 0.45);
+  }
+  .reel-col.fs-mid-reel {
+    background: rgba(92, 62, 10, 0.25);
+    box-shadow: inset 0 0 10px rgba(255,205,60,0.32);
+  }
+  .reel-col.anticipate {
+    box-shadow: inset 0 0 20px rgba(255,100,20,0.95), 0 0 16px rgba(255,200,50,0.9);
+    border: 2px solid #ffe066;
+    z-index: 6;
+  }
+  .reel-col.anticipate::after {
+    content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    background: linear-gradient(180deg, rgba(255,220,70,0.42), rgba(255,70,15,0.25), rgba(255,210,60,0.45));
+    animation: flamePulse 0.16s ease-in-out infinite alternate;
+  }
+  @keyframes flamePulse { from { opacity: 0.45; } to { opacity: 1; } }
+
+  .reel-track { position: relative; width: 100%; height: 100%; will-change: transform; }
+  .reel-col.spinning .reel-track { filter: blur(1.3px); }
+
+  .tile-slot {
+    position: absolute; left: 1px; right: 1px; padding: 2px 1px;
+    transition: top 0.24s cubic-bezier(0.22,1.15,0.36,1), opacity 0.18s ease, transform 0.2s ease;
+  }
+  .tile-slot.no-trans { transition: none; }
+  .tile {
+    position: relative; width: 100%; height: 100%; border-radius: 6px;
+    display: flex; align-items: center; justify-content: center; padding: 2px; overflow: hidden;
+  }
+  .tile.gold {
+    background: linear-gradient(180deg, #fff3a1 0%, #e6a825 48%, #995c06 100%);
+    border: 2.2px solid #ffe87c;
+    box-shadow: 0 0 9px rgba(255,206,58,0.75), inset 0 0 7px rgba(255,248,180,0.85);
+  }
+  .tile.gold .inner-bg {
+    width: 100%; height: 100%; border-radius: 4px;
+    background: linear-gradient(180deg, #3b1c45, #1e0d26);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .tile.wild-tile {
+    background: linear-gradient(180deg, #ffe270 0%, #d42b7c 55%, #5c0b33 100%);
+    border: 2px solid #fff0a8;
+    box-shadow: 0 0 12px rgba(255,190,70,0.85);
+  }
+  .tile svg, .tile img { width: 100%; height: 100%; object-fit: contain; display: block; pointer-events: none; }
+
+  .tile-slot.win-pulse .tile {
+    background: rgba(255,170,35,0.35);
+    border: 2.5px solid #fff280;
+    box-shadow: 0 0 16px rgba(255,205,40,1), inset 0 0 16px rgba(255,245,165,0.95);
+    animation: fiestaWin 0.34s ease-in-out infinite alternate;
+    z-index: 5;
+  }
+  .tile-slot.scatter-pulse .tile { animation: fiestaWin 0.3s ease-in-out infinite alternate; filter: drop-shadow(0 0 10px #ffe066); }
+  .tile-slot.shatter { transform: scale(0.28) rotate(-14deg); opacity: 0; transition: transform 0.24s ease-in, opacity 0.22s ease-in; }
+  .tile-slot.gold-flip .tile { animation: gFlip 0.44s cubic-bezier(0.22,1.3,0.36,1) forwards; }
+  @keyframes fiestaWin { from { transform: scale(0.98); } to { transform: scale(1.07); } }
+  @keyframes gFlip {
+    0% { transform: scaleX(1); }
+    45% { transform: scaleX(0.08) scale(1.14); filter: brightness(2); }
+    100% { transform: scaleX(1); filter: brightness(1); }
+  }
+
+  /* Two flickering candles on board bottom corners */
+  .candle {
+    position: absolute; bottom: 0; width: 28px; height: 48px; pointer-events: none; z-index: 12;
+  }
+  .candle.l { left: 10px; }
+  .candle.r { right: 10px; }
+  .candle .flame { transform-origin: 14px 14px; animation: flicker 0.22s ease-in-out infinite alternate; }
+  @keyframes flicker { from { transform: scale(0.92, 0.96) rotate(-3deg); opacity: 0.9; } to { transform: scale(1.08, 1.06) rotate(3deg); opacity: 1; } }
+
+  /* Remaining Free Spin Bar */
+  .fs-bar {
+    height: 0; overflow: hidden; flex-shrink: 0; transition: height 0.22s;
+    background: linear-gradient(180deg, #5e2210 0%, #3d1208 100%);
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    border-top: 0 solid #e0a73a;
+  }
+  .cabinet.free-spin .fs-bar { height: 42px; border-top-width: 2px; }
+  .fs-bar span { font-family: var(--font-fest); font-size: 13px; font-weight: 800; color: #f6e0b3; letter-spacing: 0.04em; }
+  .fs-bar strong { font-family: var(--font-fest); font-size: 28px; font-weight: 900; color: #fff294; text-shadow: 0 2px 0 #7a3e00; }
+
+  /* Stats Bar */
+  .stats-bar {
+    height: 38px; flex-shrink: 0;
+    background: linear-gradient(180deg, #2a0d08 0%, #42170e 100%);
+    border-top: 2px solid #8a4f26; border-bottom: 1.5px solid #6b3818;
+    display: grid; grid-template-columns: 1fr 1fr 1fr; align-items: center; padding: 0 8px;
+  }
+  .stat-cell {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    color: #fff0c2; font-size: 14px; font-weight: 800; font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+  }
+  .stat-cell svg { width: 17px; height: 17px; flex-shrink: 0; }
+
+  /* Bottom Control Deck */
+  .controls-deck {
+    position: relative; height: 118px; flex-shrink: 0; overflow: hidden;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(255,110,40,0.34), transparent 58%),
+      linear-gradient(180deg, var(--wood-red) 0%, var(--wood-dark) 100%);
+    display: flex; align-items: center; justify-content: center; padding: 0 14px 14px;
+  }
+  .ctrl-row { position: relative; z-index: 4; width: 100%; display: flex; align-items: center; justify-content: space-between; }
+  .round-ctrl {
+    width: 46px; height: 46px; border-radius: 50%; cursor: pointer; padding: 0;
+    background: radial-gradient(circle at 35% 30%, rgba(120,48,26,0.6), rgba(38,12,8,0.88));
+    border: 1.8px solid rgba(235,190,115,0.58); color: #f4dcb2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.55);
+  }
+  .round-ctrl .lbl { font-size: 8.5px; font-weight: 800; line-height: 1; margin-top: 1px; }
+  .round-ctrl.bet-btn { width: 42px; height: 42px; font-size: 24px; }
+  .round-ctrl.active-glow {
+    border-color: #ffe366; color: #fff294;
+    background: radial-gradient(circle at 40% 30%, #9b4b0c, #4a1c04);
+    box-shadow: 0 0 14px rgba(255,195,45,0.85);
+  }
+  .round-ctrl:disabled { opacity: 0.42; cursor: not-allowed; }
+  .round-ctrl:active { transform: scale(0.92); }
+
+  .spin-btn {
+    position: relative; width: 82px; height: 82px; border-radius: 50%; cursor: pointer; padding: 0;
+    border: 4px solid #ffd56e;
+    background: radial-gradient(circle at 36% 28%, #ff6b7d 0%, #c91833 52%, #5e0814 100%);
+    box-shadow: 0 0 0 2px #61190c, 0 0 24px rgba(255,110,45,0.85), 0 6px 16px rgba(0,0,0,0.8), inset 0 3px 7px rgba(255,255,255,0.45);
+    display: grid; place-items: center;
+  }
+  .spin-btn:active { transform: scale(0.94); }
+  .spin-btn:disabled { filter: saturate(0.6) brightness(0.8); cursor: not-allowed; }
+  .spin-btn svg { width: 44px; height: 44px; }
+  .spin-btn.spinning svg { animation: spinPetal 0.55s linear infinite; }
+  @keyframes spinPetal { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+  /* Modals & Special Overlays */
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(14,6,22,0.82); backdrop-filter: blur(2.5px);
+    display: none; align-items: center; justify-content: center; padding: 16px; z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  .panel-modal {
+    width: 100%; max-width: 376px; max-height: 82dvh; overflow-y: auto;
+    background: linear-gradient(180deg, #3c1b3b 0%, #1c0c21 100%);
+    border: 2px solid #e0a73a; border-radius: 14px; padding: 15px; color: #f6e7c8;
+  }
+  .panel-head { display: flex; align-items: center; justify-content: space-between; padding-bottom: 9px; margin-bottom: 11px; border-bottom: 1px solid rgba(224,167,58,0.35); }
+  .panel-head h3 { margin: 0; font-size: 15.5px; color: #ffe285; }
+  .panel-x { width: 28px; height: 28px; border-radius: 50%; border: 1px solid #e0a73a; background: #5c2848; color: #ffe285; font-size: 16px; font-weight: 800; cursor: pointer; }
+  .menu-sec { margin-bottom: 12px; padding: 10px 11px; background: rgba(0,0,0,0.32); border: 1px solid rgba(224,167,58,0.24); border-radius: 10px; }
+  .menu-sec h4 { margin: 0 0 7px; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: #f0c05a; }
+  .row-bw { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; font-size: 13px; }
+  .row-bw:last-child { margin-bottom: 0; }
+  .pill { border: 1px solid #c99432; background: #562742; color: #ffeab3; padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+  .pill.on { background: #2c8056; border-color: #9bf2be; color: #fff; }
+  .pill.gold { background: linear-gradient(180deg, #d69d26, #915f0b); border-color: #ffe385; color: #fff8df; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; margin-top: 8px; }
+  .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; margin-bottom: 10px; }
+  .pay-card { display: flex; align-items: center; gap: 7px; background: rgba(0,0,0,0.32); border: 1px solid rgba(224,167,58,0.24); border-radius: 8px; padding: 5px; }
+  .pay-ico { width: 38px; height: 42px; flex-shrink: 0; display: grid; place-items: center; background: #26102d; border-radius: 5px; padding: 2px; }
+  .pay-ico svg { width: 100%; height: 100%; }
+  .pay-txt { font-size: 10.5px; line-height: 1.3; color: #e8d8b5; }
+  .pay-txt strong { display: block; color: #ffd966; font-size: 11px; }
+  .note { font-size: 11px; color: #cbb082; margin: 5px 0 0; line-height: 1.4; }
+  input[type="range"] { width: 100%; accent-color: #f0b936; }
+
+  /* Free Spins Won (like 00:25) & Big Win (like 00:38) */
+  .hero-card {
+    position: relative; width: 100%; max-width: 340px; text-align: center;
+    background: radial-gradient(circle at 50% 28%, rgba(255,215,90,0.26), rgba(62,18,56,0.96) 65%);
+    border: 3px solid #ffd85c; border-radius: 18px; padding: 22px 18px 24px;
+    box-shadow: 0 18px 46px rgba(0,0,0,0.9), 0 0 36px rgba(255,180,40,0.45);
+  }
+  .hero-card svg.bandit-hero { width: 154px; height: 112px; margin: 0 auto 2px; display: block; }
+  .hero-card .big-num {
+    font-family: var(--font-fest); font-size: 56px; font-weight: 900; line-height: 1;
+    color: #fff394; text-shadow: 0 3px 0 #7a3b00, 0 0 22px rgba(255,195,40,0.9);
+    margin: 4px 0;
+  }
+  .hero-card .hero-title {
+    font-family: var(--font-fest); font-size: 24px; font-weight: 900;
+    color: #b7ff75; text-shadow: 0 2px 0 #1f5c10, 0 0 14px rgba(130,255,90,0.7);
+    margin: 0 0 8px;
+  }
+  .hero-card.bigwin .hero-title { color: #ffe366; font-size: 32px; text-shadow: 0 3px 0 #7a1c08, 0 0 18px rgba(255,110,40,0.95); }
+  .hero-card p { font-size: 11.5px; font-weight: 700; color: #ffe8a8; margin: 0 0 16px; line-height: 1.45; letter-spacing: 0.03em; }
+  .wood-btn {
+    min-width: 170px; padding: 10px 26px; border-radius: 10px;
+    border: 2.5px solid #ffd566; font-family: var(--font-fest); font-size: 20px; font-weight: 900;
+    color: #fff3b0; background: linear-gradient(180deg, #9c561a, #5c2a09);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.65); cursor: pointer;
+  }
+  .wood-btn:active { transform: scale(0.95); }
+
+  .toast {
+    position: absolute; top: 82px; left: 50%; transform: translateX(-50%);
+    background: rgba(24,10,30,0.94); border: 1px solid var(--gold); color: #ffe699;
+    padding: 5px 14px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    pointer-events: none; opacity: 0; transition: opacity 0.2s; z-index: 120; white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="cabinet" id="cabinet">
+
+  <!-- Top Papel Picado -->
+  <svg class="bunting" viewBox="0 0 440 24" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0 3 Q110 14 220 3 T440 3" stroke="#e8c37a" stroke-width="1.5" fill="none"/>
+    <polygon points="8,4 36,6 22,22" fill="#e6375a"/><polygon points="44,7 72,9 58,23" fill="#f5b82e"/>
+    <polygon points="80,9 108,10 94,24" fill="#22a8a1"/><polygon points="116,9 144,8 130,23" fill="#9c42e0"/>
+    <polygon points="152,8 180,6 166,22" fill="#46bd4e"/><polygon points="188,6 216,4 202,21" fill="#e6375a"/>
+    <polygon points="224,4 252,6 238,21" fill="#f5b82e"/><polygon points="260,6 288,8 274,22" fill="#22a8a1"/>
+    <polygon points="296,8 324,9 310,23" fill="#9c42e0"/><polygon points="332,9 360,8 346,23" fill="#46bd4e"/>
+    <polygon points="368,8 396,6 382,22" fill="#e6375a"/><polygon points="404,6 432,4 418,21" fill="#f5b82e"/>
+  </svg>
+
+  <header class="top-header">
+    <button class="hdr-btn menu-btn" id="menuBtn" type="button" aria-label="Kembali ke Index" title="Kembali ke Index">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+        <line x1="9" y1="12" x2="20" y2="12"/>
+      </svg>
+    </button>
+    <button class="hdr-btn info-btn" id="infoBtn" type="button" aria-label="Paytable">
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/>
+      </svg>
+    </button>
+
+    <div class="drum-wrap">
+      <div class="revolver-drum">
+        <div class="d-chamber side" id="mPrev">&infin;</div>
+        <div class="d-chamber active" id="mCur">x1</div>
+        <div class="d-chamber side" id="mNext">x2</div>
+      </div>
+      <!-- Crossed Pistols + Sombrero Sugar Skull -->
+      <svg class="sombrero-skull" viewBox="0 0 120 66" aria-hidden="true">
+        <g stroke="#2c353b" stroke-width="1.6" fill="#cdd6dc">
+          <rect x="14" y="34" width="38" height="6" rx="1.5" transform="rotate(-24 33 37)"/>
+          <rect x="68" y="34" width="38" height="6" rx="1.5" transform="rotate(24 87 37)"/>
+        </g>
+        <ellipse cx="60" cy="24" rx="44" ry="9" fill="#3a2a24" stroke="#f5c342" stroke-width="2.4"/>
+        <path d="M36 22 C40 6, 80 6, 84 22 Z" fill="#4f382e" stroke="#f5c342" stroke-width="2"/>
+        <ellipse cx="60" cy="40" rx="15" ry="15" fill="#f7eedc" stroke="#472814" stroke-width="2"/>
+        <circle cx="54" cy="38" r="4" fill="#1e0d1c"/><circle cx="66" cy="38" r="4" fill="#1e0d1c"/>
+        <circle cx="54" cy="38" r="1.5" fill="#ffbe30"/><circle cx="66" cy="38" r="1.5" fill="#ffbe30"/>
+        <path d="M58 44 L60 41 L62 44 Z" fill="#1e0d1c"/>
+        <line x1="54" y1="50" x2="66" y2="50" stroke="#472814" stroke-width="1.6"/>
+        <path d="M38 50 L60 58 L82 50 L74 60 L60 63 L46 60 Z" fill="#8c1c36" stroke="#ffd259" stroke-width="1.4"/>
+      </svg>
+    </div>
+  </header>
+
+  <div class="banner-wrap" id="bannerWrap">
+    <div class="marquee-track">
+      WIN UP TO 1024 WAYS! &nbsp;&bull;&nbsp; 3 OR MORE SCATTER TRIGGERS 12 OR MORE FREE SPINS &nbsp;&bull;&nbsp; MULTIPLIER INCREASES AFTER EVERY WIN! &nbsp;&bull;&nbsp; GET WILD WITH GOLD FRAMED SYMBOLS!
+    </div>
+    <div class="win-text" id="winText">WIN 0</div>
+  </div>
+
+  <main class="board-wrap">
+    <div class="board-frame" id="boardFrame">
+      <div class="reel-col" data-col="0"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="1"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="2"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="3"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="4"><div class="reel-track"></div></div>
+    </div>
+
+    <svg class="candle l" viewBox="0 0 28 48" aria-hidden="true">
+      <ellipse class="flame" cx="14" cy="11" rx="4.5" ry="9" fill="#ffae1a"/>
+      <ellipse class="flame" cx="14" cy="13" rx="2.4" ry="5" fill="#fff7b0"/>
+      <rect x="8" y="21" width="12" height="27" rx="2.5" fill="#f7e9cf" stroke="#a68a63" stroke-width="1.2"/>
+      <ellipse cx="14" cy="21" rx="6" ry="2.2" fill="#fff8e8"/>
+    </svg>
+    <svg class="candle r" viewBox="0 0 28 48" aria-hidden="true">
+      <ellipse class="flame" cx="14" cy="11" rx="4.5" ry="9" fill="#ffae1a"/>
+      <ellipse class="flame" cx="14" cy="13" rx="2.4" ry="5" fill="#fff7b0"/>
+      <rect x="8" y="21" width="12" height="27" rx="2.5" fill="#f7e9cf" stroke="#a68a63" stroke-width="1.2"/>
+      <ellipse cx="14" cy="21" rx="6" ry="2.2" fill="#fff8e8"/>
+    </svg>
+  </main>
+
+  <div class="fs-bar"><span>REMAINING FREE SPIN:</span><strong id="fsRemainNum">0</strong></div>
+
+  <div class="stats-bar">
+    <div class="stat-cell">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2.5" fill="#d99a26" stroke="#ffeb99" stroke-width="1.3"/><rect x="13" y="9.5" width="8" height="5" rx="1.2" fill="#8f550a" stroke="#ffeb99" stroke-width="1"/><circle cx="16.5" cy="12" r="1.2" fill="#ffe785"/></svg>
+      <span id="statBalance">201</span>
+    </div>
+    <div class="stat-cell">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#d99a26" stroke="#ffeb99" stroke-width="1.5"/><rect x="9" y="9" width="6" height="6" rx="0.8" fill="#592e06" stroke="#ffeb99" stroke-width="1"/></svg>
+      <span id="statBet">50</span>
+    </div>
+    <div class="stat-cell">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="#b87816" stroke="#ffe785" stroke-width="1.4"/><path d="M8 8h8v3.5a4 4 0 0 1-8 0V8z" fill="#fff0a6"/><path d="M12 15.5V18M9.5 18h5" stroke="#fff0a6" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span id="statWin">0</span>
+    </div>
+  </div>
+
+  <footer class="controls-deck">
+    <div class="ctrl-row">
+      <button class="round-ctrl" id="turboBtn" type="button" aria-label="Turbo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L4 14h6.5L9.5 22 20 9.5h-6.5L13 2z"/></svg>
+        <span class="lbl" id="turboLbl">OFF</span>
+      </button>
+      <button class="round-ctrl bet-btn" id="betMinusBtn" type="button">&minus;</button>
+      <button class="spin-btn" id="spinBtn" type="button" aria-label="Putar">
+        <svg viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="16" stroke="#ffd873" stroke-width="2.2" opacity="0.6"/>
+          <path d="M24 8 C31 12, 31 20, 24 24 C17 20, 17 12, 24 8 Z" fill="#ffe27a" opacity="0.85"/>
+          <path d="M40 24 C36 31, 28 31, 24 24 C28 17, 36 17, 40 24 Z" fill="#ffe27a" opacity="0.85"/>
+          <path d="M24 40 C17 36, 17 28, 24 24 C31 28, 31 36, 24 40 Z" fill="#ffe27a" opacity="0.85"/>
+          <path d="M8 24 C12 17, 20 17, 24 24 C20 31, 12 31, 8 24 Z" fill="#ffe27a" opacity="0.85"/>
+        </svg>
+      </button>
+      <button class="round-ctrl bet-btn" id="betPlusBtn" type="button">+</button>
+      <button class="round-ctrl" id="autoBtn" type="button" aria-label="Auto Spin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <path d="M20 12a8 8 0 1 1-2.3-5.6"/><polygon points="10,8.8 15.8,12 10,15.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="lbl" id="autoLbl">AUTO</span>
+      </button>
+    </div>
+    <svg class="bunting-bot" viewBox="0 0 440 22" preserveAspectRatio="none" aria-hidden="true">
+      <polygon points="4,22 36,22 20,5" fill="#e6375a"/><polygon points="46,22 78,22 62,6" fill="#22a8a1"/>
+      <polygon points="88,22 120,22 104,7" fill="#f5b82e"/><polygon points="130,22 162,22 146,8" fill="#46bd4e"/>
+      <polygon points="278,22 310,22 294,8" fill="#46bd4e"/><polygon points="320,22 352,22 336,7" fill="#f5b82e"/>
+      <polygon points="362,22 394,22 378,6" fill="#22a8a1"/><polygon points="404,22 436,22 420,5" fill="#9c42e0"/>
+    </svg>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- AUTO -->
+  <div class="modal-backdrop" id="autoModal">
+    <div class="panel-modal" style="max-width:296px;text-align:center;">
+      <div class="panel-head"><h3>Auto Spin</h3><button class="panel-x" data-close="autoModal" type="button">&times;</button></div>
+      <p style="font-size:12px;margin:0;color:#e6d3ad;">Pilih jumlah putaran otomatis:</p>
+      <div class="grid-3">
+        <button class="pill gold" data-auto="10" type="button">10</button>
+        <button class="pill gold" data-auto="30" type="button">30</button>
+        <button class="pill gold" data-auto="50" type="button">50</button>
+        <button class="pill gold" data-auto="100" type="button">100</button>
+        <button class="pill gold" data-auto="250" type="button">250</button>
+        <button class="pill" data-auto="-1" type="button">&infin;</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAYTABLE -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="panel-modal">
+      <div class="panel-head"><h3>Tabel Nilai — Bandit Liar</h3><button class="panel-x" data-close="infoModal" type="button">&times;</button></div>
+      <div class="pay-grid" id="payGrid"></div>
+      <ul style="margin:0;padding-left:16px;font-size:11.5px;line-height:1.5;color:#e4d2ac;">
+        <li><strong>1024 WAYS:</strong> Papan <code>5&times;4</code>, cocok minimal 3 kolom berurutan dari kiri.</li>
+        <li><strong>Bingkai Emas:</strong> Kolom 2, 3, &amp; 4. Saat <strong>Free Spins</strong>, <strong>seluruh kolom tengah (reel 3)</strong> otomatis berbingkai emas dan berubah menjadi <strong>WILD</strong> jika menang!</li>
+        <li><strong>Drum Pengali:</strong> Naik <strong>+1 tiap menang</strong> tanpa batas (<strong>x1 &rarr; x2 &rarr; x3 &rarr; ...</strong>) dan tidak di-reset selama Free Spins!</li>
+        <li><strong>Scatter (Calavera):</strong> 3 Scatter = <strong>12 Free Spins</strong>, 4 Scatter = <strong>14 Free Spins</strong> (+2 per ekstra).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- FREE SPINS WON (frame 00:25) / BIG WIN (frame 00:38) -->
+  <div class="modal-backdrop" id="heroModal">
+    <div class="hero-card" id="heroCard">
+      <svg class="bandit-hero" viewBox="0 0 180 120" aria-hidden="true">
+        <!-- Twin raised pistols -->
+        <g stroke="#293238" stroke-width="2" fill="#d9e1e6">
+          <rect x="16" y="34" width="12" height="36" rx="2" transform="rotate(-18 22 52)"/>
+          <rect x="152" y="34" width="12" height="36" rx="2" transform="rotate(18 158 52)"/>
+        </g>
+        <!-- White fiesta suit -->
+        <path d="M46 116 L58 66 L122 66 L134 116 Z" fill="#f7f2e8" stroke="#c99330" stroke-width="2.2"/>
+        <path d="M78 72 L90 80 L102 72 L90 66 Z" fill="#e6378a"/>
+        <!-- Sombrero -->
+        <ellipse cx="90" cy="36" rx="54" ry="12" fill="#f5c95d" stroke="#855209" stroke-width="2.5"/>
+        <path d="M62 34 C66 10, 114 10, 118 34 Z" fill="#ffe285" stroke="#855209" stroke-width="2"/>
+        <!-- Skull -->
+        <ellipse cx="90" cy="54" rx="18" ry="19" fill="#fffaf0" stroke="#5c3918" stroke-width="2"/>
+        <circle cx="83" cy="51" r="4.8" fill="#1e0c1f"/><circle cx="97" cy="51" r="4.8" fill="#1e0c1f"/>
+        <circle cx="83" cy="51" r="2" fill="#ffbe30"/><circle cx="97" cy="51" r="2" fill="#ffbe30"/>
+        <path d="M87 58 L90 54 L93 58 Z" fill="#1e0c1f"/>
+        <path d="M82 65 L98 65" stroke="#5c3918" stroke-width="2"/>
+      </svg>
+      <div class="big-num" id="heroNum">14</div>
+      <h3 class="hero-title" id="heroTitle">FREE SPINS WON</h3>
+      <p id="heroDesc">ALL SYMBOLS IN MIDDLE REEL ARE GOLD FRAMED SYMBOLS!<br>MULTIPLIER INCREASES AFTER EVERY WIN!</p>
+      <button class="wood-btn" id="heroBtn" type="button">START</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+  const ASSET_OVERRIDE = {
+    symbols: { mariachi: null, guitar: null, drink: null, maracas: null, a: null, k: null, q: null, j: null, t10: null, wild: null, scatter: null }
+  };
+
+  const COLS = 5, ROWS = 4;
+  const BET_STEPS = [50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
+  const SAVE_KEY = 'bandit_liar_v1';
+
+  const SYM_META = {
+    mariachi: { name: 'Mariachi',  weight: 8,  goldW: 0.16, pay: { 3: 10, 4: 25, 5: 50 } },
+    guitar:   { name: 'Gitar',     weight: 10, goldW: 0.16, pay: { 3: 8,  4: 20, 5: 40 } },
+    drink:    { name: 'Koktail',   weight: 12, goldW: 0.17, pay: { 3: 6,  4: 15, 5: 30 } },
+    maracas:  { name: 'Marakas',   weight: 13, goldW: 0.17, pay: { 3: 4,  4: 10, 5: 20 } },
+    a:        { name: 'A (Emas)',  weight: 15, goldW: 0.19, pay: { 3: 3,  4: 6,  5: 12 } },
+    k:        { name: 'K (Hijau)', weight: 15, goldW: 0.19, pay: { 3: 3,  4: 6,  5: 12 } },
+    q:        { name: 'Q (Biru)',  weight: 17, goldW: 0.20, pay: { 3: 2,  4: 4,  5: 8 } },
+    j:        { name: 'J (Ungu)',  weight: 18, goldW: 0.20, pay: { 3: 2,  4: 4,  5: 6 } },
+    t10:      { name: '10 (Pink)', weight: 19, goldW: 0.20, pay: { 3: 1,  4: 3,  5: 5 } },
+    wild:     { name: 'WILD',      weight: 0,  goldW: 0,    pay: null },
+    scatter:  { name: 'SCATTER',   weight: 0,  goldW: 0,    pay: null }
+  };
+  const REG_SYMS = ['mariachi', 'guitar', 'drink', 'maracas', 'a', 'k', 'q', 'j', 't10'];
+
+  function ornateText(txt, fill, stroke, hi) {
+    const id = 'ot_' + txt;
+    return `<svg viewBox="0 0 80 86">
+      <defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${hi}"/><stop offset="55%" stop-color="${fill}"/><stop offset="100%" stop-color="${stroke}"/>
+      </linearGradient></defs>
+      <text x="40" y="45" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="${txt.length > 1 ? 48 : 62}" font-weight="900" fill="url(#${id})" stroke="#210924" stroke-width="5.5" paint-order="stroke">${txt}</text>
+      <circle cx="40" cy="14" r="3.2" fill="#ffe580"/><circle cx="40" cy="74" r="2.8" fill="#ffe580"/>
+    </svg>`;
+  }
+
+  function getSymSVG(sym) {
+    switch (sym) {
+      case 't10': return ornateText('10', '#d92b66', '#69092b', '#ff8ab2');
+      case 'j':   return ornateText('J',  '#9c3be0', '#3d0e63', '#dc9cff');
+      case 'q':   return ornateText('Q',  '#2a8ce0', '#0c396e', '#94d4ff');
+      case 'k':   return ornateText('K',  '#2aa86b', '#0d4a2c', '#94f5c4');
+      case 'a':   return ornateText('A',  '#f0b226', '#7d4f04', '#fff099');
+      case 'maracas':
+        return `<svg viewBox="0 0 80 86">
+          <g transform="rotate(-24 30 44)">
+            <rect x="27" y="44" width="6" height="30" rx="2" fill="#e6a139" stroke="#542d05" stroke-width="1.5"/>
+            <ellipse cx="30" cy="30" rx="14" ry="17" fill="#e6376c" stroke="#590a22" stroke-width="1.8"/>
+            <path d="M17 30 L43 30" stroke="#ffe566" stroke-width="4"/><path d="M19 22 L41 22" stroke="#29c7bd" stroke-width="3"/>
+          </g>
+          <g transform="rotate(24 50 44)">
+            <rect x="47" y="44" width="6" height="30" rx="2" fill="#e6a139" stroke="#542d05" stroke-width="1.5"/>
+            <ellipse cx="50" cy="30" rx="14" ry="17" fill="#29b5a8" stroke="#0b4742" stroke-width="1.8"/>
+            <path d="M37 30 L63 30" stroke="#ffe566" stroke-width="4"/><path d="M39 22 L61 22" stroke="#e6376c" stroke-width="3"/>
+          </g>
+        </svg>`;
+      case 'drink':
+        return `<svg viewBox="0 0 80 86">
+          <path d="M22 24 L58 24 L52 70 C50 75, 30 75, 28 70 Z" fill="rgba(220,255,245,0.3)" stroke="#d9f2ff" stroke-width="2"/>
+          <path d="M25 36 L55 36 L50 68 C48 72, 32 72, 30 68 Z" fill="#63d14b"/>
+          <circle cx="34" cy="48" r="5" fill="rgba(255,255,255,0.55)"/><circle cx="46" cy="54" r="4.5" fill="rgba(255,255,255,0.5)"/>
+          <circle cx="52" cy="24" r="10" fill="#a8eb34" stroke="#2c660e" stroke-width="2"/>
+          <circle cx="52" cy="24" r="7" fill="#d9ff70"/>
+          <line x1="36" y1="62" x2="26" y2="10" stroke="#f5425d" stroke-width="3.5" stroke-linecap="round"/>
+          <circle cx="28" cy="25" r="7" fill="#ff738f" opacity="0.85"/>
+        </svg>`;
+      case 'guitar':
+        return `<svg viewBox="0 0 80 86">
+          <g transform="rotate(32 40 45)">
+            <rect x="35" y="4" width="10" height="36" rx="2" fill="#8c3b14" stroke="#361404" stroke-width="1.6"/>
+            <rect x="32" y="2" width="16" height="9" rx="2" fill="#5e2408"/>
+            <path d="M24 38 C16 44, 18 54, 24 58 C14 66, 20 82, 40 82 C60 82, 66 66, 56 58 C62 54, 64 44, 56 38 Z" fill="#f09c2b" stroke="#592c06" stroke-width="2"/>
+            <circle cx="40" cy="56" r="8" fill="#421c07" stroke="#ffe578" stroke-width="2"/>
+            <circle cx="28" cy="68" r="4.5" fill="#e6376c"/><circle cx="52" cy="68" r="4.5" fill="#29b5a8"/>
+            <line x1="38" y1="10" x2="38" y2="74" stroke="#fff3c2" stroke-width="1"/><line x1="42" y1="10" x2="42" y2="74" stroke="#fff3c2" stroke-width="1"/>
+          </g>
+        </svg>`;
+      case 'mariachi':
+        return `<svg viewBox="0 0 80 86">
+          <ellipse cx="40" cy="22" rx="30" ry="7" fill="#3a2c22" stroke="#f5c342" stroke-width="2"/>
+          <path d="M24 20 C27 6, 53 6, 56 20 Z" fill="#5e432e" stroke="#f5c342" stroke-width="1.8"/>
+          <ellipse cx="40" cy="38" rx="14" ry="15" fill="#fff8eb" stroke="#472814" stroke-width="1.8"/>
+          <circle cx="34" cy="36" r="3.6" fill="#1e0c1f"/><circle cx="46" cy="36" r="3.6" fill="#1e0c1f"/>
+          <circle cx="34" cy="36" r="1.4" fill="#ffbe30"/><circle cx="46" cy="36" r="1.4" fill="#ffbe30"/>
+          <path d="M20 76 L26 53 L54 53 L60 76 Z" fill="#28162c" stroke="#f5c342" stroke-width="2"/>
+          <path d="M24 62 L56 62 M26 69 L54 69" stroke="#e6376c" stroke-width="2.5"/>
+          <rect x="44" y="42" width="22" height="6" rx="2" fill="#e69e28" transform="rotate(-35 55 45)"/>
+        </svg>`;
+      case 'wild':
+        return `<svg viewBox="0 0 80 86">
+          <g stroke="#293238" stroke-width="1.8">
+            <rect x="14" y="26" width="46" height="8" rx="2" fill="#d9e0e5" transform="rotate(-32 37 30)"/>
+            <rect x="20" y="26" width="46" height="8" rx="2" fill="#d9e0e5" transform="rotate(32 43 30)"/>
+            <path d="M16 44 L24 62 L32 58 L24 40 Z" fill="#7a3e1a"/><path d="M64 44 L56 62 L48 58 L56 40 Z" fill="#7a3e1a"/>
+          </g>
+          <rect x="6" y="54" width="68" height="22" rx="6" fill="#9c144a" stroke="#ffe066" stroke-width="2.2"/>
+          <text x="40" y="66" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="18" font-weight="900" fill="#fff294" stroke="#3b0518" stroke-width="3" paint-order="stroke">WILD</text>
+        </svg>`;
+      case 'scatter':
+        return `<svg viewBox="0 0 80 86">
+          <ellipse cx="40" cy="36" rx="24" ry="26" fill="#fffaf0" stroke="#472814" stroke-width="2.2"/>
+          <circle cx="30" cy="32" r="7.5" fill="#2366c9" stroke="#ffbe30" stroke-width="2"/>
+          <circle cx="50" cy="32" r="7.5" fill="#e62e5c" stroke="#ffbe30" stroke-width="2"/>
+          <circle cx="30" cy="32" r="3" fill="#fff099"/><circle cx="50" cy="32" r="3" fill="#fff099"/>
+          <path d="M40 16 L45 23 L35 23 Z" fill="#f5a21d"/>
+          <circle cx="24" cy="46" r="4" fill="#29b5a8"/><circle cx="56" cy="46" r="4" fill="#9c3be0"/>
+          <path d="M36 44 L40 39 L44 44 Z" fill="#1e0c1f"/>
+          <rect x="4" y="56" width="72" height="21" rx="6" fill="#4f146e" stroke="#ffd85c" stroke-width="2"/>
+          <text x="40" y="67" text-anchor="middle" dominant-baseline="central" font-family="Georgia,serif" font-size="12" font-weight="900" fill="#fff299">SCATTER</text>
+        </svg>`;
+      default: return '';
+    }
+  }
+  const symHTML = s => ASSET_OVERRIDE.symbols[s] ? `<img src="${ASSET_OVERRIDE.symbols[s]}" alt="${s}">` : getSymSVG(s);
+
+  /* Audio Synth (Fiesta Guitar & Maracas) */
+  const Sound = (() => {
+    let ctx = null, bgmTimer = null, step = 0;
+    const notes = [293.66, 369.99, 440, 587.33, 440, 369.99, 329.63, 440];
+    const ensure = () => {
+      if (!ctx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) ctx = new AC(); }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    };
+    const tone = (f, d, type = 'triangle', gain = 0.06, delay = 0) => {
+      if (!state.sfxOn) return;
+      const c = ensure(); if (!c) return;
+      const t = c.currentTime + delay, o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(f, t);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + 0.02);
+    };
+    const startBgm = () => {
+      if (bgmTimer || !state.bgmOn) return;
+      bgmTimer = setInterval(() => {
+        if (!state.bgmOn || !ctx || ctx.state !== 'running') return;
+        const f = notes[step % notes.length] * (state.freeSpins > 0 ? 1.122 : 1); step++;
+        const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = 'triangle'; o.frequency.setValueAtTime(f, t);
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.02, t + 0.01);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + 0.24);
+      }, 240);
+    };
+    return {
+      unlock() { ensure(); if (state.bgmOn) startBgm(); },
+      setBgm(on) { if (on) { ensure(); startBgm(); } else { clearInterval(bgmTimer); bgmTimer = null; } },
+      click() { tone(640, 0.05, 'sine', 0.05); },
+      turbo() { tone(520, 0.07, 'sawtooth', 0.04); tone(920, 0.09, 'triangle', 0.05, 0.04); },
+      spin() { tone(240, 0.08, 'triangle', 0.05); tone(360, 0.06, 'sine', 0.04, 0.03); },
+      stop(c) { tone(220 + c * 28, 0.07, 'triangle', 0.05); },
+      anticipate() { [440, 523, 622, 740, 880].forEach((f, i) => tone(f, 0.14, 'sawtooth', 0.04, i * 0.14)); },
+      win(s) { const b = 392 * Math.pow(1.12, Math.min(s, 6)); tone(b, 0.16, 'triangle', 0.08); tone(b * 1.25, 0.2, 'triangle', 0.08, 0.07); tone(b * 1.5, 0.26, 'sine', 0.09, 0.14); },
+      wild() { tone(740, 0.12, 'triangle', 0.07); tone(1108, 0.2, 'sine', 0.08, 0.06); },
+      scatter() { [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.34, 'triangle', 0.085, i * 0.09)); },
+      bigWin() { [392, 494, 587, 784, 988, 1175].forEach((f, i) => tone(f, 0.36, 'sawtooth', 0.055, i * 0.09)); }
+    };
+  })();
+
+  const state = {
+    balance: 201, betIdx: 0, lastWin: 0, turbo: false, autoLeft: 0,
+    busy: false, freeSpins: 0, inFreeMode: false, fsTotal: 0, mult: 1,
+    rtpBias: 100, forceNext: 'none', bgmOn: true, sfxOn: true, grid: []
+  };
+
+  function load() {
+    try {
+      const d = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
+      if (!d) return;
+      if (typeof d.balance === 'number' && d.balance >= 0) state.balance = Math.floor(d.balance);
+      if (typeof d.betIdx === 'number' && d.betIdx >= 0 && d.betIdx < BET_STEPS.length) state.betIdx = d.betIdx;
+      if (typeof d.turbo === 'boolean') state.turbo = d.turbo;
+      if (typeof d.rtpBias === 'number') state.rtpBias = d.rtpBias;
+      if (typeof d.bgmOn === 'boolean') state.bgmOn = d.bgmOn;
+      if (typeof d.sfxOn === 'boolean') state.sfxOn = d.sfxOn;
+    } catch (_) {}
+  }
+  function save() {
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify({ balance: state.balance, betIdx: state.betIdx, turbo: state.turbo, rtpBias: state.rtpBias, bgmOn: state.bgmOn, sfxOn: state.sfxOn })); } catch (_) {}
+  }
+
+  const $ = id => document.getElementById(id);
+  const reelCols = Array.from(document.querySelectorAll('.reel-col'));
+  const fmt = n => Math.floor(n).toLocaleString('en-US');
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const curBet = () => BET_STEPS[state.betIdx];
+  let uid = 1, tTimer = null;
+
+  function toast(m) {
+    $('toast').textContent = m; $('toast').classList.add('show');
+    clearTimeout(tTimer); tTimer = setTimeout(() => $('toast').classList.remove('show'), 1800);
+  }
+  const cellH = () => Math.max(54, ($('boardFrame').clientHeight - 4) / ROWS);
+  function weightedReg() {
+    let tot = 0; for (const s of REG_SYMS) tot += SYM_META[s].weight;
+    let r = Math.random() * tot;
+    for (const s of REG_SYMS) { r -= SYM_META[s].weight; if (r <= 0) return s; }
+    return 't10';
+  }
+  const mkCell = (s, g = false) => ({ id: uid++, symbol: s, gold: !!g });
+  function randCell(c, allowSc = true, isFree = false) {
+    if (isFree && c === 2) return mkCell(weightedReg(), true); // Reel 3 all gold in Free Spins
+    const scP = allowSc ? Math.max(0.008, 0.018 + (state.rtpBias - 100) * 0.0001) : 0;
+    if (allowSc && Math.random() < scP) return mkCell('scatter', false);
+    const s = weightedReg();
+    const canG = c >= 1 && c <= 3;
+    return mkCell(s, canG && Math.random() < Math.min(0.42, SYM_META[s].goldW * (state.rtpBias / 100)));
+  }
+
+  function initOpening() {
+    const p = [
+      [['mariachi',0], ['q',0], ['t10',0], ['k',0]],
+      [['guitar',0], ['scatter',0], ['q',0], ['a',0]],
+      [['wild',0], ['j',1], ['a',1], ['q',0]],
+      [['scatter',0], ['q',0], ['wild',0], ['a',0]],
+      [['drink',0], ['maracas',0], ['j',0], ['maracas',0]]
+    ];
+    state.grid = p.map(col => col.map(([s, g]) => mkCell(s, g === 1)));
+  }
+
+  function genGrid(mode, isFree) {
+    const g = [];
+    for (let c = 0; c < COLS; c++) {
+      const col = []; let hasSc = false;
+      for (let r = 0; r < ROWS; r++) {
+        const cell = randCell(c, !hasSc && !(isFree && c === 2), isFree);
+        if (cell.symbol === 'scatter') hasSc = true;
+        col.push(cell);
+      }
+      g.push(col);
+    }
+    const boost = Math.min(0.62, Math.max(0, (state.rtpBias - 80) * 0.004 + (isFree ? 0.16 : 0)));
+    if (mode === 'none' && Math.random() < boost) {
+      const sym = REG_SYMS[Math.floor(Math.random() * REG_SYMS.length)];
+      const len = Math.random() < 0.3 ? 4 : 3;
+      for (let c = 0; c < len; c++) {
+        const r = Math.floor(Math.random() * ROWS);
+        if (g[c][r].symbol !== 'scatter') g[c][r] = mkCell(sym, (isFree && c === 2) || (c >= 1 && c <= 3 && Math.random() < 0.4));
+      }
+    }
+    if (mode === 'combo') {
+      g[0][0] = mkCell('guitar'); g[1][1] = mkCell('guitar'); g[2][2] = mkCell('guitar', isFree);
+      g[0][1] = mkCell('j'); g[1][0] = mkCell('j'); g[2][1] = mkCell('j', true); g[3][2] = mkCell('j');
+    } else if (mode === 'gold') {
+      g[0][1] = mkCell('mariachi'); g[1][1] = mkCell('mariachi', true); g[2][2] = mkCell('mariachi', true);
+      g[0][2] = mkCell('q'); g[1][2] = mkCell('q'); g[2][1] = mkCell('q', true);
+    } else if (mode === 'scatter3' || mode === 'scatter4') {
+      for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (g[c][r].symbol === 'scatter') g[c][r] = mkCell('a', isFree && c === 2);
+      const pts = mode === 'scatter4' ? [[0, 2], [1, 1], [3, 0], [4, 2]] : [[0, 1], [1, 2], [4, 1]];
+      pts.forEach(([c, r]) => { g[c][r] = mkCell('scatter', false); });
+    }
+    return g;
+  }
+
+  function makeTileEl(cell, top, h, cls = '') {
+    const slot = document.createElement('div');
+    slot.className = 'tile-slot' + (cls ? ' ' + cls : '');
+    slot.dataset.id = String(cell.id);
+    slot.style.top = top + 'px'; slot.style.height = h + 'px';
+    const tile = document.createElement('div');
+    tile.className = 'tile' + (cell.gold ? ' gold' : '') + (cell.symbol === 'wild' ? ' wild-tile' : '');
+    tile.innerHTML = cell.gold ? `<div class="inner-bg">${symHTML(cell.symbol)}</div>` : symHTML(cell.symbol);
+    slot.appendChild(tile);
+    return slot;
+  }
+
+  function renderFull() {
+    const h = cellH();
+    reelCols.forEach((colEl, c) => {
+      colEl.classList.toggle('fs-mid-reel', state.inFreeMode && c === 2);
+      const track = colEl.querySelector('.reel-track');
+      track.style.transform = ''; track.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) track.appendChild(makeTileEl(state.grid[c][r], r * h, h, 'no-trans'));
+    });
+  }
+
+  function updateDrum(pop = false) {
+    $('mPrev').textContent = state.mult <= 1 ? '∞' : 'x' + (state.mult - 1);
+    $('mCur').textContent = 'x' + state.mult;
+    $('mNext').textContent = 'x' + (state.mult + 1);
+    if (pop) { const el = $('mCur'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  }
+
+  function updateUI(popMult = false) {
+    $('statBalance').textContent = fmt(state.balance);
+    $('statBet').textContent = fmt(curBet());
+    $('statWin').textContent = fmt(state.lastWin);
+    $('turboBtn').classList.toggle('active-glow', state.turbo);
+    $('turboLbl').textContent = state.turbo ? 'TURBO' : 'OFF';
+    const autoOn = state.autoLeft !== 0;
+    $('autoBtn').classList.toggle('active-glow', autoOn);
+    $('autoLbl').textContent = state.autoLeft === -1 ? 'STOP' : (state.autoLeft > 0 ? String(state.autoLeft) : 'AUTO');
+
+    $('cabinet').classList.toggle('free-spin', state.inFreeMode);
+    $('fsRemainNum').textContent = String(state.freeSpins);
+    reelCols[2].classList.toggle('fs-mid-reel', state.inFreeMode);
+    updateDrum(popMult);
+
+    const lock = state.busy || state.inFreeMode || autoOn;
+    $('betMinusBtn').disabled = lock || state.betIdx === 0;
+    $('betPlusBtn').disabled = lock || state.betIdx === BET_STEPS.length - 1;
+    $('spinBtn').disabled = state.busy && !state.inFreeMode;
+
+  }
+
+  function evalWays(grid, bet, multVal) {
+    const winCells = new Set(); let total = 0;
+    for (const sym of REG_SYMS) {
+      let ways = 1, len = 0; const perCol = [];
+      for (let c = 0; c < COLS; c++) {
+        const m = [];
+        for (let r = 0; r < ROWS; r++) {
+          const s = grid[c][r].symbol;
+          if (s === sym || s === 'wild') m.push([c, r]);
+        }
+        if (!m.length) break;
+        ways *= m.length; len++; perCol.push(m);
+      }
+      if (len >= 3) {
+        total += Math.max(1, Math.round(SYM_META[sym].pay[len] * (bet / 20) * ways * multVal));
+        perCol.forEach(arr => arr.forEach(([c, r]) => winCells.add(`${c},${r}`)));
+      }
+    }
+    return { total, winCells };
+  }
+
+  function findScatters(grid) {
+    const res = [];
+    for (let c = 0; c < COLS; c++) for (let r = 0; r < ROWS; r++) if (grid[c][r].symbol === 'scatter') res.push([c, r]);
+    return res;
+  }
+
+  const findSlot = (c, id) => reelCols[c].querySelector('.reel-track').querySelector(`[data-id="${id}"]`);
+
+  async function spinReels(newGrid, isFree) {
+    const h = cellH();
+    const spinBase = state.turbo ? 150 : 340;
+    const stagger = state.turbo ? 55 : 130;
+    const extraAnt = state.turbo ? 420 : 1050;
+
+    // Precompute exact stop times with scatter anticipation flames (matching 00:08-00:23)
+    const stopTimes = [];
+    const isAnticipate = [];
+    let scBefore = 0;
+    for (let c = 0; c < COLS; c++) {
+      const ant = scBefore >= 2;
+      isAnticipate.push(ant);
+      const prevT = c === 0 ? spinBase : stopTimes[c - 1];
+      stopTimes.push(ant ? prevT + extraAnt : (c === 0 ? spinBase : prevT + stagger));
+      for (let r = 0; r < ROWS; r++) if (newGrid[c][r].symbol === 'scatter') scBefore++;
+    }
+
+    await Promise.all(reelCols.map((colEl, c) => (async () => {
+      const track = colEl.querySelector('.reel-track');
+      colEl.classList.add('spinning');
+      const ant = isAnticipate[c];
+      const fillerLen = ant ? (state.turbo ? 14 : 26) : (state.turbo ? 6 : 11);
+      const items = [...newGrid[c]];
+      for (let i = 0; i < fillerLen; i++) items.push(randCell(c, false, isFree));
+      items.push(...state.grid[c]);
+
+      track.style.transition = 'none'; track.innerHTML = '';
+      items.forEach((cell, i) => track.appendChild(makeTileEl(cell, i * h, h, 'no-trans')));
+      const startY = -(items.length - ROWS) * h;
+      track.style.transform = `translateY(${startY}px)`;
+      track.getBoundingClientRect();
+
+      let antTimer = null;
+      if (ant) {
+        const startFlameAt = c > 0 ? stopTimes[c - 1] : 80;
+        antTimer = setTimeout(() => { colEl.classList.add('anticipate'); Sound.anticipate(); }, startFlameAt);
+      }
+
+      const dur = stopTimes[c];
+      track.style.transition = `transform ${dur}ms cubic-bezier(0.18,0.9,0.24,1.03)`;
+      track.style.transform = 'translateY(0px)';
+      await sleep(dur);
+      if (antTimer) clearTimeout(antTimer);
+      colEl.classList.remove('spinning', 'anticipate');
+      Sound.stop(c);
+
+      track.style.transition = 'none'; track.style.transform = ''; track.innerHTML = '';
+      for (let r = 0; r < ROWS; r++) track.appendChild(makeTileEl(newGrid[c][r], r * h, h, 'no-trans'));
+    })()));
+    state.grid = newGrid;
+  }
+
+  async function runCascades(bet, isFree) {
+    let totalSpin = 0, step = 0;
+    while (true) {
+      const mv = state.mult;
+      const res = evalWays(state.grid, bet, mv);
+      if (!res.winCells.size) break;
+      step++; totalSpin += res.total;
+      state.lastWin = totalSpin; state.balance += res.total;
+      updateUI(); save();
+
+      let goldHit = false;
+      res.winCells.forEach(k => {
+        const [c, r] = k.split(',').map(Number);
+        if (state.grid[c][r].gold) goldHit = true;
+        const el = findSlot(c, state.grid[c][r].id);
+        if (el) el.classList.add('win-pulse');
+      });
+      Sound.win(step - 1);
+      $('bannerWrap').classList.add('has-win');
+      $('winText').textContent = `WIN ${fmt(res.total)}`;
+      await sleep(state.turbo ? 320 : 620);
+
+      const rem = new Map();
+      res.winCells.forEach(k => {
+        const [c, r] = k.split(',').map(Number);
+        const cell = state.grid[c][r], el = findSlot(c, cell.id);
+        if (cell.gold) {
+          cell.gold = false; cell.symbol = 'wild';
+          if (el) {
+            el.classList.remove('win-pulse'); el.classList.add('gold-flip');
+            const td = el.querySelector('.tile');
+            if (td) { td.className = 'tile wild-tile'; td.innerHTML = symHTML('wild'); }
+          }
+        } else {
+          if (!rem.has(c)) rem.set(c, new Set());
+          rem.get(c).add(r);
+          if (el) { el.classList.remove('win-pulse'); el.classList.add('shatter'); }
+        }
+      });
+      if (goldHit) Sound.wild();
+      await sleep(state.turbo ? 180 : 300);
+
+      const h = cellH();
+      for (let c = 0; c < COLS; c++) {
+        const rs = rem.get(c); if (!rs || !rs.size) continue;
+        const track = reelCols[c].querySelector('.reel-track');
+        rs.forEach(r => { const oe = findSlot(c, state.grid[c][r].id); if (oe) oe.remove(); });
+        const surv = [];
+        for (let r = 0; r < ROWS; r++) if (!rs.has(r)) surv.push(state.grid[c][r]);
+        const miss = ROWS - surv.length, fresh = [];
+        for (let i = 0; i < miss; i++) {
+          const nc = randCell(c, true, isFree); fresh.push(nc);
+          track.appendChild(makeTileEl(nc, (i - miss - 0.3) * h, h, 'no-trans'));
+        }
+        const nextCol = [...fresh, ...surv];
+        state.grid[c] = nextCol;
+        track.getBoundingClientRect();
+        nextCol.forEach((cell, r) => {
+          const el = findSlot(c, cell.id);
+          if (el) { el.classList.remove('no-trans', 'gold-flip'); el.style.top = (r * h) + 'px'; }
+        });
+      }
+      await sleep(state.turbo ? 160 : 280);
+      state.mult++;
+      updateUI(true);
+    }
+    return totalSpin;
+  }
+
+  const showHero = (num, title, desc, btn, bigwin = false) => new Promise(res => {
+    $('heroCard').classList.toggle('bigwin', bigwin);
+    $('heroNum').textContent = num; $('heroTitle').textContent = title;
+    $('heroDesc').innerHTML = desc; $('heroBtn').textContent = btn;
+    $('heroModal').classList.add('open');
+    const el = $('heroBtn');
+    const fn = () => { el.removeEventListener('click', fn); $('heroModal').classList.remove('open'); Sound.click(); res(); };
+    el.addEventListener('click', fn);
+  });
+
+  async function doSpin(opts = {}) {
+    if (state.busy) return;
+    Sound.unlock();
+    const isFree = state.inFreeMode, bet = curBet();
+    if (!isFree) {
+      if (state.balance < bet) { state.autoLeft = 0; toast('Saldo tidak cukup. Isi ulang di Menu.'); updateUI(); return; }
+      state.balance -= bet;
+      state.mult = 1;
+    } else {
+      state.freeSpins--;
+    }
+
+    state.busy = true; state.lastWin = 0;
+    $('bannerWrap').classList.remove('has-win');
+    $('spinBtn').classList.add('spinning');
+    const mode = opts.forceMode || state.forceNext;
+    if (!opts.forceMode && state.forceNext !== 'none') state.forceNext = 'none';
+    updateUI(); Sound.spin();
+
+    await spinReels(genGrid(mode, isFree), isFree);
+    const sw = await runCascades(bet, isFree);
+    if (isFree) state.fsTotal += sw;
+
+    // Big Win overlay (sesuai frame 00:38: win >= 5x taruhan)
+    if (sw >= bet * 5) {
+      Sound.bigWin();
+      await showHero(fmt(sw), 'BIG WIN', 'Kemenangan besar telah masuk ke saldo!', 'LANJUT', true);
+    }
+
+    const sc = findScatters(state.grid);
+    if (sc.length >= 3) {
+      sc.forEach(([c, r]) => { const el = findSlot(c, state.grid[c][r].id); if (el) el.classList.add('scatter-pulse'); });
+      Sound.scatter(); await sleep(state.turbo ? 480 : 900);
+      const add = 12 + (sc.length - 3) * 2;
+      const wasFree = state.inFreeMode;
+      state.freeSpins += add; state.inFreeMode = true;
+      if (!wasFree) { state.fsTotal = 0; state.mult = 1; }
+      sc.forEach(([c, r]) => { const el = findSlot(c, state.grid[c][r].id); if (el) el.classList.remove('scatter-pulse'); });
+      updateUI();
+      await showHero(
+        wasFree ? `+${add}` : String(add),
+        wasFree ? 'RETRIGGER!' : 'FREE SPINS WON',
+        'ALL SYMBOLS IN MIDDLE REEL ARE GOLD FRAMED SYMBOLS!<br>MULTIPLIER INCREASES AFTER EVERY WIN!',
+        'START'
+      );
+    }
+
+    if (isFree && state.freeSpins === 0) {
+      await showHero(fmt(state.fsTotal), 'TOTAL FREE SPINS WIN', 'Seluruh putaran gratis selesai!', 'LANJUT', true);
+      state.inFreeMode = false; state.fsTotal = 0; state.mult = 1;
+    }
+
+    $('spinBtn').classList.remove('spinning');
+    state.busy = false; save(); updateUI();
+
+    if (state.inFreeMode && state.freeSpins > 0) { await sleep(state.turbo ? 160 : 380); doSpin(); }
+    else if (state.autoLeft !== 0) {
+      if (state.balance < curBet()) { state.autoLeft = 0; toast('Auto Spin berhenti — saldo kurang.'); updateUI(); return; }
+      if (state.autoLeft > 0) state.autoLeft--;
+      updateUI(); await sleep(state.turbo ? 180 : 400);
+      if (state.autoLeft !== 0 || opts.lastAuto) doSpin();
+    }
+  }
+
+  function buildPay() {
+    $('payGrid').innerHTML = REG_SYMS.map(s => {
+      const m = SYM_META[s];
+      return `<div class="pay-card"><div class="pay-ico">${symHTML(s)}</div><div class="pay-txt"><strong>${m.name}</strong>5x:${m.pay[5]} 4x:${m.pay[4]}<br>3x:${m.pay[3]}</div></div>`;
+    }).join('') +
+      `<div class="pay-card"><div class="pay-ico">${symHTML('wild')}</div><div class="pay-txt"><strong>WILD</strong>Pengganti semua ubin kecuali Scatter.</div></div>` +
+      `<div class="pay-card"><div class="pay-ico">${symHTML('scatter')}</div><div class="pay-txt"><strong>SCATTER</strong>3 = 12 FS, 4 = 14 FS.</div></div>`;
+  }
+
+  function bind() {
+    $('spinBtn').addEventListener('click', () => { if (!state.busy) doSpin(); });
+    $('turboBtn').addEventListener('click', () => { Sound.unlock(); state.turbo = !state.turbo; Sound.turbo(); save(); updateUI(); });
+    $('betMinusBtn').addEventListener('click', () => { Sound.click(); if (state.betIdx > 0) { state.betIdx--; save(); updateUI(); } });
+    $('betPlusBtn').addEventListener('click', () => { Sound.click(); if (state.betIdx < BET_STEPS.length - 1) { state.betIdx++; save(); updateUI(); } });
+    $('autoBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.autoLeft !== 0) { state.autoLeft = 0; toast('Auto Spin berhenti.'); updateUI(); }
+      else $('autoModal').classList.add('open');
+    });
+    document.querySelectorAll('[data-auto]').forEach(b => b.addEventListener('click', () => {
+      Sound.click(); const v = Number(b.dataset.auto); $('autoModal').classList.remove('open');
+      if (state.balance < curBet() && !state.inFreeMode) { toast('Saldo tidak cukup.'); return; }
+      state.autoLeft = v === -1 ? -1 : v - 1; updateUI(); doSpin({ lastAuto: v === 1 });
+    }));
+    $('menuBtn').addEventListener('click', () => { save(); Sound.setBgm(false); window.location.href = 'index.html'; });
+    $('infoBtn').addEventListener('click', () => { Sound.click(); $('infoModal').classList.add('open'); });
+    document.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', () => { Sound.click(); $(b.dataset.close).classList.remove('open'); }));
+    document.querySelectorAll('.modal-backdrop').forEach(bd => bd.addEventListener('click', e => { if (e.target === bd && bd.id !== 'heroModal') { Sound.click(); bd.classList.remove('open'); } }));
+    window.addEventListener('resize', () => { if (!state.busy) renderFull(); });
+    document.body.addEventListener('pointerdown', () => Sound.unlock(), { once: true });
+    window.addEventListener('pagehide', () => { save(); Sound.setBgm(false); });
+  }
+
+  load(); initOpening(); buildPay(); bind(); updateUI();
+  requestAnimationFrame(renderFull);
+})();
+</script>
+</body>
+</html>

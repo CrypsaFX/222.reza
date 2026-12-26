@@ -1,0 +1,2313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <script src="firebase-sync.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mahjong Ways — Prototipe HTML</title>
+<style>
+  :root {
+    --wood-dark: #2c1209;
+    --wood-mid: #4d2212;
+    --wood-light: #6e341c;
+    --red-bar-top: #7d1f15;
+    --red-bar-bot: #a63420;
+    --gold-hi: #fff0a8;
+    --gold: #f5b935;
+    --gold-mid: #cc8b18;
+    --gold-dark: #7a4b06;
+    --jade-hi: #5eb82f;
+    --jade: #3c8c19;
+    --jade-dark: #1d4e0d;
+    --jade-deep: #153809;
+    --cream: #f7e9cf;
+    --cream-dark: #e2c99d;
+    --ink: #2a180d;
+    --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-cjk: "Noto Serif SC", "Songti SC", "Droid Sans Fallback", "Noto Sans CJK SC", Georgia, serif;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100dvh;
+    overflow: hidden;
+    background: #170a05;
+    font-family: var(--font-ui);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .cabinet {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    height: 100dvh;
+    max-height: 920px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--wood-dark);
+    box-shadow: 0 0 40px rgba(0,0,0,0.85);
+  }
+
+  /* ---- Top Wood Header ---- */
+  .top-header {
+    position: relative;
+    height: 76px;
+    flex-shrink: 0;
+    background:
+      repeating-linear-gradient(2deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 2px, transparent 2px, transparent 9px),
+      linear-gradient(180deg, #3c170b 0%, #682b15 55%, #4a1e0e 100%);
+    border-bottom: 3px solid #2b1108;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 14px;
+    overflow: hidden;
+  }
+
+  .top-header .coin-edge {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.9;
+  }
+
+  .hdr-btn {
+    position: relative;
+    z-index: 2;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    border: 2.5px solid #ffd570;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 6px rgba(0,0,0,0.55), inset 0 2px 3px rgba(255,255,255,0.45);
+    transition: transform 0.1s;
+    padding: 0;
+  }
+
+  .hdr-btn:active { transform: scale(0.92); }
+  .hdr-btn.menu-btn {
+    background: radial-gradient(circle at 35% 30%, #ff7a47, #d93514 70%, #8f1d09);
+  }
+  .hdr-btn.info-btn {
+    background: radial-gradient(circle at 35% 30%, #4d9cff, #1956c7 70%, #0d327d);
+    border-color: #d9e8ff;
+  }
+
+  .fs-top-pill {
+    position: relative;
+    z-index: 2;
+    display: none;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #b82214, #6e1008);
+    border: 1.5px solid var(--gold);
+    color: var(--gold-hi);
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.55);
+  }
+  .cabinet.free-spin .fs-top-pill { display: inline-flex; align-items: center; gap: 6px; }
+
+  /* ---- Multiplier Bar ---- */
+  .mult-bar {
+    position: relative;
+    height: 46px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #6e1f14 0%, #9b331f 35%, #b54524 68%, #6e2212 100%);
+    border-top: 2px solid #d4883e;
+    border-bottom: 3px solid #3d180a;
+    box-shadow: inset 0 1px 0 rgba(255,224,150,0.4), 0 3px 8px rgba(0,0,0,0.45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 18px;
+    transition: background 0.3s;
+  }
+  .cabinet.free-spin .mult-bar {
+    background: linear-gradient(180deg, #5b0d0d 0%, #a31b1b 42%, #cf3b1a 72%, #5b0f0a 100%);
+    border-top-color: #ffe27a;
+  }
+
+  .mult-item {
+    font-family: Georgia, "Times New Roman", serif;
+    font-size: 27px;
+    font-weight: 900;
+    font-style: italic;
+    color: #5b2814;
+    text-shadow: 0 1px 0 rgba(255,190,120,0.22);
+    transition: transform 0.22s cubic-bezier(0.22, 1.4, 0.36, 1), color 0.18s, text-shadow 0.18s;
+    min-width: 48px;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .mult-item.active {
+    color: #fff394;
+    transform: scale(1.26);
+    text-shadow:
+      0 2px 0 #7a3e00,
+      0 0 12px rgba(255, 224, 90, 0.95),
+      0 0 22px rgba(255, 160, 20, 0.65);
+  }
+
+  /* ---- Board Area ---- */
+  .board-wrap {
+    position: relative;
+    flex: 1 1 auto;
+    min-height: 290px;
+    display: flex;
+    align-items: stretch;
+    justify-content: center;
+    padding: 0 10px;
+    background:
+      radial-gradient(circle at 12% 25%, rgba(255,244,150,0.25) 0 1px, transparent 2px),
+      radial-gradient(circle at 89% 68%, rgba(255,244,150,0.28) 0 1.2px, transparent 2.4px),
+      radial-gradient(circle at 92% 22%, rgba(255,244,150,0.2) 0 1px, transparent 2px),
+      radial-gradient(circle at 8% 78%, rgba(255,244,150,0.22) 0 1.2px, transparent 2.4px),
+      linear-gradient(90deg, #53a826 0%, #3d871a 10%, #24570f 50%, #3d871a 90%, #53a826 100%);
+    box-shadow: inset 0 10px 18px rgba(0,0,0,0.45), inset 0 -10px 18px rgba(0,0,0,0.45);
+    overflow: hidden;
+  }
+  .cabinet.free-spin .board-wrap {
+    background:
+      radial-gradient(circle at 10% 30%, rgba(255,220,100,0.3) 0 1.4px, transparent 3px),
+      radial-gradient(circle at 90% 60%, rgba(255,220,100,0.32) 0 1.4px, transparent 3px),
+      linear-gradient(90deg, #9c5b11 0%, #6e350d 12%, #3a1a07 50%, #6e350d 88%, #9c5b11 100%);
+  }
+
+  .board-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 3px;
+    padding: 4px 2px;
+    overflow: hidden;
+  }
+
+  .reel-col {
+    position: relative;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 4px;
+    background: rgba(15, 42, 6, 0.35);
+    box-shadow: inset 0 0 8px rgba(0,0,0,0.35);
+  }
+  .cabinet.free-spin .reel-col {
+    background: rgba(45, 18, 4, 0.35);
+  }
+
+  /* Grid holds 4 full visible rows + peek slivers top/bottom via absolute strip */
+  .reel-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    will-change: transform;
+  }
+
+  .tile-slot {
+    position: absolute;
+    left: 1px;
+    right: 1px;
+    padding: 2px 1px 4px;
+    transition: top 0.24s cubic-bezier(0.22, 1.15, 0.36, 1), opacity 0.18s ease, transform 0.22s ease;
+    will-change: transform, top, opacity;
+  }
+
+  .tile-slot.no-trans { transition: none; }
+
+  .tile {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 7px;
+    background: linear-gradient(180deg, #fdfcf9 0%, #f1ece2 74%, #e2dbd0 100%);
+    border: 1px solid #d7cfc2;
+    box-shadow:
+      0 4px 0 #b8c2b3,
+      0 6px 8px rgba(0,0,0,0.42),
+      inset 0 2px 0 rgba(255,255,255,0.95);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 3px;
+  }
+
+  .tile.gold {
+    background: linear-gradient(180deg, #fff5a3 0%, #f8c83c 48%, #e29916 100%);
+    border: 1.5px solid #ffd85d;
+    box-shadow:
+      0 4px 0 #9f6708,
+      0 6px 10px rgba(0,0,0,0.48),
+      inset 0 2px 1px rgba(255,255,230,0.9),
+      inset 0 0 8px rgba(255,190,30,0.6);
+  }
+
+  .tile.gold::after {
+    content: "";
+    position: absolute;
+    inset: -20%;
+    background: linear-gradient(125deg, transparent 35%, rgba(255,255,255,0.45) 50%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .tile.wild-tile {
+    background: linear-gradient(180deg, #e8fff0 0%, #fff0a8 52%, #e8a522 100%);
+    border: 1.5px solid #ffdf6b;
+    box-shadow:
+      0 4px 0 #8a5605,
+      0 0 12px rgba(255,215,75,0.65),
+      inset 0 2px 2px rgba(255,255,255,0.85);
+  }
+
+  .tile.scatter-tile {
+    background: linear-gradient(180deg, #fff5dc 0%, #f5d89a 60%, #e0ab52 100%);
+    border: 1.5px solid #ffd97d;
+    box-shadow:
+      0 4px 0 #8b3b09,
+      0 6px 10px rgba(0,0,0,0.45),
+      inset 0 2px 1px rgba(255,255,255,0.85);
+  }
+
+  .tile svg, .tile img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* States */
+  .reel-col.spinning .reel-track {
+    filter: blur(1.4px);
+  }
+
+  .tile-slot.win-pulse .tile {
+    animation: winPulse 0.42s ease-in-out infinite alternate;
+    border-color: #fff27d;
+    z-index: 5;
+  }
+
+  .tile-slot.scatter-pulse .tile {
+    animation: scatterPulse 0.35s ease-in-out infinite alternate;
+    border-color: #ffde59;
+  }
+
+  .tile-slot.shatter {
+    transform: scale(0.35) rotate(8deg);
+    opacity: 0;
+    transition: transform 0.24s ease-in, opacity 0.22s ease-in;
+  }
+
+  .tile-slot.gold-flip .tile {
+    animation: goldToWild 0.46s cubic-bezier(0.22, 1.3, 0.36, 1) forwards;
+  }
+
+  @keyframes winPulse {
+    from {
+      transform: scale(1);
+      box-shadow: 0 4px 0 #a36a05, 0 0 8px rgba(255,220,60,0.7);
+    }
+    to {
+      transform: scale(1.06);
+      box-shadow: 0 4px 0 #a36a05, 0 0 20px rgba(255,235,90,1), inset 0 0 12px rgba(255,245,170,0.85);
+    }
+  }
+
+  @keyframes scatterPulse {
+    from { transform: scale(1); box-shadow: 0 4px 0 #8b2009, 0 0 10px rgba(255,140,20,0.8); }
+    to { transform: scale(1.08); box-shadow: 0 4px 0 #8b2009, 0 0 24px rgba(255,230,70,1); }
+  }
+
+  @keyframes goldToWild {
+    0% { transform: scaleX(1) scale(1); }
+    45% { transform: scaleX(0.08) scale(1.12); filter: brightness(1.8); }
+    100% { transform: scaleX(1) scale(1); filter: brightness(1); }
+  }
+
+  /* Float Win Overlay on Board */
+  .win-banner-float {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    opacity: 0;
+    transform: scale(0.75);
+    transition: opacity 0.2s, transform 0.25s cubic-bezier(0.22, 1.4, 0.36, 1);
+    z-index: 20;
+  }
+  .win-banner-float.show {
+    opacity: 1;
+    transform: scale(1);
+  }
+  .win-banner-float .w-tag {
+    padding: 3px 14px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #9e2212, #5e1107);
+    border: 1.5px solid var(--gold);
+    color: var(--gold-hi);
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.6);
+  }
+  .win-banner-float .w-num {
+    margin-top: 2px;
+    font-family: Georgia, serif;
+    font-size: 46px;
+    font-weight: 900;
+    color: #fff096;
+    text-shadow:
+      0 3px 0 #7c3800,
+      0 6px 14px rgba(0,0,0,0.85),
+      0 0 22px rgba(255,190,40,0.95);
+    line-height: 1.05;
+  }
+
+  /* ---- Marquee Banner + Buy Button ---- */
+  .marquee-wrap {
+    position: relative;
+    height: 44px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #3c1b0b 0%, #612c12 45%, #3d1808 100%);
+    border-top: 2.5px solid #b57a29;
+    border-bottom: 2px solid #8c5a18;
+    display: flex;
+    align-items: center;
+    overflow: visible;
+    z-index: 15;
+  }
+
+  .marquee-clip {
+    position: relative;
+    width: calc(100% - 70px);
+    height: 100%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+
+  .marquee-track {
+    white-space: nowrap;
+    display: inline-block;
+    padding-left: 100%;
+    color: #ffde7a;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-shadow: 0 2px 2px rgba(0,0,0,0.85);
+    animation: marqueeScroll 18s linear infinite;
+  }
+
+  .marquee-win {
+    display: none;
+    width: 100%;
+    text-align: center;
+    color: #fff19c;
+    font-size: 15px;
+    font-weight: 900;
+    letter-spacing: 0.05em;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9), 0 0 10px rgba(255,195,40,0.75);
+  }
+  .marquee-wrap.has-win .marquee-track { display: none; }
+  .marquee-wrap.has-win .marquee-win { display: block; }
+
+  @keyframes marqueeScroll {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-100%); }
+  }
+
+  .buy-btn {
+    position: absolute;
+    right: 8px;
+    top: -12px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    border: 3px solid #ffd55c;
+    background: radial-gradient(circle at 32% 24%, #82e33b, #3e9c15 58%, #1e5708 100%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.65), inset 0 2px 5px rgba(255,255,255,0.55);
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.02;
+    padding: 2px;
+    color: #fff7c2;
+    font-size: 10.5px;
+    font-weight: 900;
+    letter-spacing: 0.02em;
+    text-shadow: 0 1.5px 1px #194506, 0 0 4px rgba(0,0,0,0.7);
+    transition: transform 0.12s, filter 0.15s;
+    z-index: 25;
+  }
+  .buy-btn:active { transform: scale(0.92); }
+  .buy-btn:disabled { filter: grayscale(0.65) brightness(0.75); cursor: not-allowed; }
+  .buy-btn span.mid { font-size: 11px; color: #ffe76e; }
+
+  /* ---- Telemetry Stats Bar ---- */
+  .stats-bar {
+    height: 40px;
+    flex-shrink: 0;
+    background: linear-gradient(180deg, #2d1208 0%, #3d190b 100%);
+    border-bottom: 1.5px solid #5c2c16;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    align-items: center;
+    padding: 0 8px;
+  }
+
+  .stat-cell {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffe8a8;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.9);
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .stat-cell .stat-ico {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+  }
+
+  /* ---- Bottom Controls & Coins ---- */
+  .controls-deck {
+    position: relative;
+    height: 136px;
+    flex-shrink: 0;
+    background:
+      radial-gradient(ellipse at 50% 0%, rgba(165,86,32,0.38), transparent 60%),
+      linear-gradient(180deg, #3c190a 0%, #2a1006 58%, #1e0b04 100%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    padding: 12px 14px 0;
+    overflow: hidden;
+  }
+
+  .coins-footer {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    width: 100%;
+    height: 76px;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .ctrl-row {
+    position: relative;
+    z-index: 5;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .round-ctrl {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, rgba(120,66,28,0.45), rgba(45,19,8,0.85));
+    border: 1.8px solid rgba(232,193,115,0.6);
+    color: #f3d9a4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+    transition: transform 0.1s, border-color 0.18s, box-shadow 0.18s;
+  }
+  .round-ctrl:active { transform: scale(0.92); }
+  .round-ctrl:disabled { opacity: 0.45; cursor: not-allowed; }
+  .round-ctrl .lbl {
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    margin-top: 1px;
+    line-height: 1;
+  }
+
+  .round-ctrl.active-glow {
+    border-color: #ffe366;
+    color: #fff294;
+    background: radial-gradient(circle at 40% 30%, #9b600a, #4a2604);
+    box-shadow: 0 0 14px rgba(255,204,48,0.75), inset 0 1px 4px rgba(255,240,160,0.6);
+  }
+
+  .round-ctrl.bet-btn {
+    width: 42px;
+    height: 42px;
+    font-size: 24px;
+    font-weight: 600;
+    line-height: 1;
+    color: #e8cfa0;
+  }
+
+  .spin-btn {
+    position: relative;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 5px solid #e5b23e;
+    background:
+      radial-gradient(circle at 35% 28%, #63cc2d 0%, #2b8f19 52%, #134a0a 100%);
+    box-shadow:
+      0 0 0 2px #6b4308,
+      0 6px 16px rgba(0,0,0,0.75),
+      inset 0 3px 8px rgba(255,255,255,0.45),
+      inset 0 -5px 10px rgba(0,0,0,0.4);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    padding: 0;
+    transition: transform 0.1s, filter 0.15s;
+  }
+  .spin-btn:active { transform: scale(0.94); }
+  .spin-btn:disabled { filter: saturate(0.6) brightness(0.85); cursor: not-allowed; }
+  .spin-btn svg {
+    width: 44px;
+    height: 44px;
+    transition: transform 0.3s;
+  }
+  .spin-btn.spinning svg {
+    animation: spinArrows 0.65s linear infinite;
+  }
+  .spin-btn .fs-count {
+    position: absolute;
+    font-family: Georgia, serif;
+    font-size: 28px;
+    font-weight: 900;
+    color: #fff4b8;
+    text-shadow: 0 2px 4px rgba(0,0,0,0.9);
+    display: none;
+  }
+  .cabinet.free-spin .spin-btn svg { opacity: 0.25; }
+  .cabinet.free-spin .spin-btn .fs-count { display: block; }
+
+  @keyframes spinArrows {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  /* ---- Overlays / Modals ---- */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(10, 4, 2, 0.72);
+    backdrop-filter: blur(2px);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    z-index: 100;
+  }
+  .modal-backdrop.open { display: flex; }
+
+  /* Exact Buy Free Game Popup matching frame 00:02 */
+  .buy-modal {
+    position: relative;
+    width: 100%;
+    max-width: 318px;
+    background: linear-gradient(180deg, #faf0dc 0%, #ecd6af 70%, #e0c18c 100%);
+    border: 3px solid #f0b942;
+    border-radius: 16px;
+    padding: 36px 20px 30px;
+    text-align: center;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.8), inset 0 2px 0 rgba(255,255,255,0.8);
+  }
+
+  .buy-ribbon {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: linear-gradient(180deg, #d63e1f 0%, #9b1d0c 100%);
+    border: 2.5px solid #ffd55c;
+    border-radius: 10px;
+    padding: 6px 26px;
+    color: #fff2a8;
+    font-family: Georgia, serif;
+    font-size: 21px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.55);
+    text-shadow: 0 2px 1px #5c1006;
+  }
+
+  .buy-close {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid #ffd773;
+    background: radial-gradient(circle at 35% 30%, #ff6b3d, #a8210d);
+    color: #fff;
+    font-size: 18px;
+    font-weight: 800;
+    line-height: 1;
+    cursor: pointer;
+    box-shadow: 0 3px 8px rgba(0,0,0,0.5);
+  }
+
+  .buy-price {
+    font-family: Georgia, serif;
+    font-size: 40px;
+    font-weight: 900;
+    color: #ffde59;
+    text-shadow: 0 2px 0 #8a4c05, 0 4px 8px rgba(70,35,5,0.45);
+    -webkit-text-stroke: 1.5px #7c4707;
+    margin: 6px 0 14px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .buy-bet-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #d9c29c;
+    border: 1.5px solid #bfa172;
+    border-radius: 999px;
+    padding: 6px 8px;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.18);
+  }
+
+  .buy-step-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    border: 2px solid #fff2b2;
+    font-size: 24px;
+    font-weight: 800;
+    color: #fff;
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    line-height: 1;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.35);
+    background: radial-gradient(circle at 35% 30%, #86df43, #3a9616 70%, #245c0a);
+  }
+  .buy-step-btn:disabled {
+    background: radial-gradient(circle at 35% 30%, #9b9b9b, #696969);
+    border-color: #d0d0d0;
+    cursor: not-allowed;
+  }
+
+  .buy-bet-mid {
+    line-height: 1.15;
+    color: #4f3119;
+  }
+  .buy-bet-mid small {
+    display: block;
+    font-size: 12px;
+    font-weight: 700;
+  }
+  .buy-bet-mid strong {
+    font-size: 18px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .buy-confirm-btn {
+    margin-top: 16px;
+    min-width: 158px;
+    padding: 10px 26px;
+    border-radius: 999px;
+    border: 2.5px solid #ffdf73;
+    font-size: 19px;
+    font-weight: 800;
+    color: #fff;
+    text-shadow: 0 1.5px 2px rgba(0,0,0,0.5);
+    cursor: pointer;
+    background: linear-gradient(180deg, #7be034 0%, #379112 100%);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+  }
+  .buy-confirm-btn:disabled {
+    background: linear-gradient(180deg, #b5b5b5 0%, #7d7d7d 100%);
+    border-color: #d6d6d6;
+    cursor: not-allowed;
+  }
+
+  /* Generic Panel Modal (Menu / Paytable / Auto / FS Intro-Outro) */
+  .panel-modal {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    max-height: 82dvh;
+    overflow-y: auto;
+    background: linear-gradient(180deg, #3c1c0f 0%, #241008 100%);
+    border: 2px solid #d4a13c;
+    border-radius: 14px;
+    padding: 16px;
+    color: #f6e7c8;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85);
+  }
+
+  .panel-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+    border-bottom: 1px solid rgba(212,161,60,0.35);
+  }
+  .panel-head h3 {
+    margin: 0;
+    font-size: 16px;
+    color: #ffe285;
+    letter-spacing: 0.03em;
+  }
+  .panel-x {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid #d4a13c;
+    background: #5c2814;
+    color: #ffe285;
+    font-size: 16px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .menu-section {
+    margin-bottom: 14px;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(212,161,60,0.24);
+    border-radius: 10px;
+  }
+  .menu-section h4 {
+    margin: 0 0 8px;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #e6ba5c;
+  }
+
+  .row-between {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 8px;
+    font-size: 13px;
+  }
+  .row-between:last-child { margin-bottom: 0; }
+
+  .pill-btn {
+    border: 1px solid #c99432;
+    background: #562712;
+    color: #ffeab3;
+    padding: 6px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .pill-btn.on {
+    background: #357d15;
+    border-color: #a9eb57;
+    color: #fff;
+  }
+  .pill-btn.gold {
+    background: linear-gradient(180deg, #d69d26, #915f0b);
+    border-color: #ffe385;
+    color: #fff8df;
+  }
+
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: #f0b936;
+  }
+
+  .pay-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .pay-card {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(0,0,0,0.28);
+    border: 1px solid rgba(212,161,60,0.24);
+    border-radius: 8px;
+    padding: 6px;
+  }
+  .pay-tile-mini {
+    width: 40px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 5px;
+    background: #f4efe4;
+    padding: 2px;
+    display: grid;
+    place-items: center;
+  }
+  .pay-tile-mini svg { width: 100%; height: 100%; }
+  .pay-vals {
+    font-size: 11px;
+    line-height: 1.35;
+    color: #eedfb9;
+  }
+  .pay-vals strong {
+    display: block;
+    color: #ffd966;
+    font-size: 11.5px;
+  }
+
+  .rules-list {
+    margin: 0;
+    padding-left: 16px;
+    font-size: 12px;
+    line-height: 1.5;
+    color: #e4d2ac;
+  }
+
+  .auto-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* FS Celebratory Card */
+  .fs-banner-card {
+    position: relative;
+    width: 100%;
+    max-width: 310px;
+    background: linear-gradient(180deg, #7a180d 0%, #3d0c06 100%);
+    border: 3px solid #ffd85c;
+    border-radius: 16px;
+    padding: 24px 18px;
+    text-align: center;
+    color: #fff2b2;
+    box-shadow: 0 18px 40px rgba(0,0,0,0.85), 0 0 28px rgba(255,190,40,0.4);
+  }
+  .fs-banner-card h3 {
+    margin: 0 0 6px;
+    font-family: Georgia, serif;
+    font-size: 22px;
+    color: #ffe373;
+  }
+  .fs-banner-card .big-num {
+    font-family: Georgia, serif;
+    font-size: 44px;
+    font-weight: 900;
+    color: #fff39c;
+    text-shadow: 0 3px 0 #7a3e00, 0 0 16px rgba(255,210,50,0.8);
+    margin: 6px 0 14px;
+  }
+  .fs-banner-card p {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: #f4deb2;
+  }
+  .toast {
+    position: absolute;
+    top: 84px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(24, 10, 4, 0.92);
+    border: 1px solid var(--gold);
+    color: #ffe699;
+    padding: 6px 14px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 120;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; }
+
+  .coin-note {
+    font-size: 11px;
+    color: #cbb082;
+    line-height: 1.4;
+    margin: 4px 0 0;
+  }
+</style>
+</head>
+<body>
+<div class="cabinet" id="cabinet">
+
+  <!-- Top Header -->
+  <header class="top-header">
+    <svg class="coin-edge" viewBox="0 0 440 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="topCoins"></g>
+    </svg>
+    <button class="hdr-btn menu-btn" id="menuBtn" type="button" aria-label="Kembali ke Index" title="Kembali ke Index">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+        <line x1="9" y1="12" x2="20" y2="12"/>
+      </svg>
+    </button>
+    <div class="fs-top-pill" id="fsTopPill">FREE SPINS: <span id="fsTopLeft">0</span></div>
+    <button class="hdr-btn info-btn" id="infoBtn" type="button" aria-label="Paytable">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+        <line x1="8" y1="13" x2="16" y2="13"/>
+        <line x1="8" y1="17" x2="13" y2="17"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Multiplier Bar -->
+  <div class="mult-bar" id="multBar">
+    <div class="mult-item active" data-mi="0">x1</div>
+    <div class="mult-item" data-mi="1">x2</div>
+    <div class="mult-item" data-mi="2">x3</div>
+    <div class="mult-item" data-mi="3">x5</div>
+  </div>
+
+  <!-- Main 5x4 Board -->
+  <main class="board-wrap">
+    <div class="board-frame" id="boardFrame">
+      <div class="reel-col" data-col="0"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="1"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="2"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="3"><div class="reel-track"></div></div>
+      <div class="reel-col" data-col="4"><div class="reel-track"></div></div>
+    </div>
+    <div class="win-banner-float" id="winBannerFloat">
+      <div class="w-tag" id="winBannerTag">COMBO x1</div>
+      <div class="w-num" id="winBannerNum">0</div>
+    </div>
+  </main>
+
+  <!-- Marquee + BUY FREE GAME -->
+  <div class="marquee-wrap" id="marqueeWrap">
+    <div class="marquee-clip">
+      <div class="marquee-track">
+        WIN UP TO 1024 WAYS! &nbsp;&bull;&nbsp; GET WILD WITH GOLD PLATED SYMBOLS! &nbsp;&bull;&nbsp; 3 SCATTER TRIGGERS 12 OR MORE FREE SPINS! &nbsp;&bull;&nbsp; WIN UP TO x10 MULTIPLIER IN FREE SPINS!
+      </div>
+      <div class="marquee-win" id="marqueeWin">MENANG 0</div>
+    </div>
+    <button class="buy-btn" id="buyOpenBtn" type="button">
+      <span>BUY</span>
+      <span class="mid">FREE</span>
+      <span>GAME</span>
+    </button>
+  </div>
+
+  <!-- Telemetry Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-cell" title="Saldo">
+      <svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="5" width="20" height="14" rx="2.5" fill="#d99a26" stroke="#ffeb99" stroke-width="1.3"/>
+        <rect x="13" y="9.5" width="8" height="5" rx="1.2" fill="#8f550a" stroke="#ffeb99" stroke-width="1"/>
+        <circle cx="16.5" cy="12" r="1.2" fill="#ffe785"/>
+      </svg>
+      <span id="statBalance">431</span>
+    </div>
+    <div class="stat-cell" title="Taruhan">
+      <svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="#d99a26" stroke="#ffeb99" stroke-width="1.5"/>
+        <rect x="9" y="9" width="6" height="6" rx="0.8" fill="#592e06" stroke="#ffeb99" stroke-width="1"/>
+      </svg>
+      <span id="statBet">50</span>
+    </div>
+    <div class="stat-cell" title="Menang">
+      <svg class="stat-ico" viewBox="0 0 24 24" aria-hidden="true">
+        <circle cx="12" cy="12" r="9.5" fill="#b87816" stroke="#ffe785" stroke-width="1.4"/>
+        <path d="M8 8h8v3.5a4 4 0 0 1-8 0V8z" fill="#fff0a6"/>
+        <path d="M12 15.5V18M9.5 18h5" stroke="#fff0a6" stroke-width="1.5" stroke-linecap="round"/>
+      </svg>
+      <span id="statWin">0</span>
+    </div>
+  </div>
+
+  <!-- Bottom Control Deck -->
+  <footer class="controls-deck">
+    <svg class="coins-footer" viewBox="0 0 440 76" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g id="bottomCoins"></g>
+    </svg>
+    <div class="ctrl-row">
+      <button class="round-ctrl" id="turboBtn" type="button" aria-label="Turbo">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M13 2L4 14h6.5L9.5 22 20 9.5h-6.5L13 2z"/>
+        </svg>
+        <span class="lbl" id="turboLbl">OFF</span>
+      </button>
+
+      <button class="round-ctrl bet-btn" id="betMinusBtn" type="button" aria-label="Kurangi Taruhan">&minus;</button>
+
+      <button class="spin-btn" id="spinBtn" type="button" aria-label="Putar">
+        <svg viewBox="0 0 48 48" fill="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="arrG" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fff4b0"/>
+              <stop offset="100%" stop-color="#d49518"/>
+            </linearGradient>
+          </defs>
+          <path d="M11 22c1-7 7.5-12 15-11.5 5 .3 9.2 3 11.5 7" stroke="url(#arrG)" stroke-width="5.2" stroke-linecap="round"/>
+          <polygon points="39,12 40,22 31,19" fill="#ffe785"/>
+          <path d="M37 26c-1 7-7.5 12-15 11.5-5-.3-9.2-3-11.5-7" stroke="url(#arrG)" stroke-width="5.2" stroke-linecap="round"/>
+          <polygon points="9,36 8,26 17,29" fill="#ffe785"/>
+        </svg>
+        <span class="fs-count" id="spinFsCount">0</span>
+      </button>
+
+      <button class="round-ctrl bet-btn" id="betPlusBtn" type="button" aria-label="Tambah Taruhan">+</button>
+
+      <button class="round-ctrl" id="autoBtn" type="button" aria-label="Auto Spin">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+          <path d="M20 12a8 8 0 1 1-2.3-5.6"/>
+          <polygon points="10,8.8 15.8,12 10,15.2" fill="currentColor" stroke="none"/>
+        </svg>
+        <span class="lbl" id="autoLbl">AUTO</span>
+      </button>
+    </div>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- BUY FREE GAME Popup -->
+  <div class="modal-backdrop" id="buyModal">
+    <div class="buy-modal">
+      <div class="buy-ribbon">FREE GAME</div>
+      <button class="buy-close" id="buyCloseBtn" type="button" aria-label="Tutup">&times;</button>
+      <div class="buy-price" id="buyPriceText">1,400</div>
+      <div class="buy-bet-box">
+        <button class="buy-step-btn" id="buyMinusBtn" type="button">&minus;</button>
+        <div class="buy-bet-mid">
+          <small>Taruhan</small>
+          <strong id="buyBetText">50</strong>
+        </div>
+        <button class="buy-step-btn" id="buyPlusBtn" type="button">+</button>
+      </div>
+      <button class="buy-confirm-btn" id="buyConfirmBtn" type="button">Beli</button>
+    </div>
+  </div>
+
+  <!-- Auto Spin Selector -->
+  <div class="modal-backdrop" id="autoModal">
+    <div class="panel-modal" style="max-width:300px; text-align:center;">
+      <div class="panel-head">
+        <h3>Auto Spin</h3>
+        <button class="panel-x" data-close="autoModal" type="button">&times;</button>
+      </div>
+      <p style="font-size:12.5px;margin:0;color:#e6d3ad;">Pilih jumlah putaran otomatis:</p>
+      <div class="auto-grid">
+        <button class="pill-btn gold" data-auto="10" type="button">10</button>
+        <button class="pill-btn gold" data-auto="30" type="button">30</button>
+        <button class="pill-btn gold" data-auto="50" type="button">50</button>
+        <button class="pill-btn gold" data-auto="100" type="button">100</button>
+        <button class="pill-btn gold" data-auto="250" type="button">250</button>
+        <button class="pill-btn" data-auto="-1" type="button">Tak Terbatas</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Paytable / Info Modal -->
+  <div class="modal-backdrop" id="infoModal">
+    <div class="panel-modal">
+      <div class="panel-head">
+        <h3>Tabel Nilai &amp; Aturan</h3>
+        <button class="panel-x" data-close="infoModal" type="button">&times;</button>
+      </div>
+      <div class="pay-grid" id="payGrid"></div>
+      <ul class="rules-list">
+        <li><strong>1024 WAYS:</strong> Menang jika simbol sama muncul berurutan minimal 3 kolom dari paling kiri (baris bebas).</li>
+        <li><strong>Ubin Lapis Emas:</strong> Muncul di kolom 2, 3, dan 4. Jika ikut menang, ubin tidak hancur melainkan berubah menjadi <strong>WILD</strong> pada jatuhan berikutnya.</li>
+        <li><strong>Pengali Beruntun:</strong> Setiap <em>cascade</em> menaikkan pengali <strong>x1 &rarr; x2 &rarr; x3 &rarr; x5</strong>. Saat <em>Free Spins</em> menjadi <strong>x2 &rarr; x4 &rarr; x6 &rarr; x10</strong>.</li>
+        <li><strong>Scatter (胡):</strong> 3 Scatter memicu <strong>12 Free Spins</strong> (+2 putaran untuk tiap Scatter tambahan).</li>
+        <li><strong>BUY FREE GAME:</strong> Seharga <strong>28&times; Taruhan</strong> saat ini (simulasi saldo virtual lokal).</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Free Spins Intro / Outro Banner -->
+  <div class="modal-backdrop" id="fsBannerModal">
+    <div class="fs-banner-card">
+      <h3 id="fsBannerTitle">FREE SPINS!</h3>
+      <div class="big-num" id="fsBannerNum">12</div>
+      <p id="fsBannerDesc">Pengali aktif x2, x4, x6, x10!</p>
+      <button class="buy-confirm-btn" id="fsBannerBtn" type="button" style="margin-top:0;">Mulai</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =====================================================================
+   * 1. GANTI ASET DARI EKSTRAK UNITYFS DI SINI (opsional)
+   *    Biarkan null untuk memakai SVG & Web Audio bawaan.
+   *    Contoh: fa: 'assets/fa.png', bgm: 'assets/bgm.mp3'
+   * ===================================================================== */
+  const ASSET_OVERRIDE = {
+    symbols: {
+      fa: null, zhong: null, bai: null, ba: null,
+      dot5: null, bam5: null, dot2: null, bam2: null,
+      wild: null, scatter: null
+    },
+    audio: {
+      bgm: 'mj.mp3', spin: null, stop: null, win: null, wild: null, scatter: null
+    }
+  };
+
+  /* =====================================================================
+   * 2. KONSTANTA & TABEL GAME
+   * ===================================================================== */
+  const COLS = 5;
+  const ROWS = 4;
+  const BET_STEPS = [
+    50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000,
+    30000, 50000, 75000, 100000, 200000, 300000, 500000, 1000000, 2500000
+  ];
+  const BUY_MULTIPLIER = 28; // 50 * 28 = 1,400 (sesuai frame 00:02)
+  const BASE_MULTS = [1, 2, 3, 5];
+  const FS_MULTS = [2, 4, 6, 10];
+  const SAVE_KEY = 'mahjong_proto_v1';
+
+  const SYMBOL_META = {
+    fa:      { name: 'Naga Hijau (發)', weight: 9,  goldW: 0.14, pay: { 3: 15, 4: 45, 5: 100 } },
+    zhong:   { name: 'Naga Merah (中)', weight: 10, goldW: 0.14, pay: { 3: 12, 4: 35, 5: 80 } },
+    bai:     { name: 'Bingkai Putih',   weight: 11, goldW: 0.15, pay: { 3: 10, 4: 26, 5: 60 } },
+    ba:      { name: 'Delapan Wan',     weight: 13, goldW: 0.15, pay: { 3: 8,  4: 20, 5: 44 } },
+    dot5:    { name: '5 Titik',         weight: 15, goldW: 0.16, pay: { 3: 5,  4: 12, 5: 28 } },
+    bam5:    { name: '5 Bambu',         weight: 15, goldW: 0.16, pay: { 3: 5,  4: 12, 5: 28 } },
+    dot2:    { name: '2 Titik',         weight: 17, goldW: 0.16, pay: { 3: 3,  4: 8,  5: 18 } },
+    bam2:    { name: '2 Bambu',         weight: 17, goldW: 0.16, pay: { 3: 3,  4: 8,  5: 18 } },
+    wild:    { name: 'WILD',            weight: 0,  goldW: 0,    pay: null },
+    scatter: { name: 'Scatter (胡)',    weight: 0,  goldW: 0,    pay: null }
+  };
+  const REGULAR_SYMS = ['fa', 'zhong', 'bai', 'ba', 'dot5', 'bam5', 'dot2', 'bam2'];
+
+  /* =====================================================================
+   * 3. SVG UBIN MAHJONG & KOIN DEKORASI
+   * ===================================================================== */
+  function dotRing(cx, cy, r, cOuter, cInner) {
+    return `
+      <circle cx="${cx}" cy="${cy}" r="${r}" fill="${cOuter}" stroke="#1c2735" stroke-width="0.8"/>
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.66).toFixed(1)}" fill="#f7f5f0"/>
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.42).toFixed(1)}" fill="${cInner}"/>
+      <circle cx="${cx}" cy="${cy}" r="${(r * 0.16).toFixed(1)}" fill="#fff"/>
+    `;
+  }
+
+  function bambooStick(x, y, h, fill, stripe) {
+    return `
+      <g transform="translate(${x},${y})">
+        <rect x="-4.2" y="0" width="8.4" height="${h}" rx="3.8" fill="${fill}" stroke="#163812" stroke-width="0.8"/>
+        <line x1="-4.2" y1="${(h * 0.5).toFixed(1)}" x2="4.2" y2="${(h * 0.5).toFixed(1)}" stroke="${stripe}" stroke-width="2"/>
+        <line x1="-1.5" y1="3.5" x2="-1.5" y2="${(h - 3.5).toFixed(1)}" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" stroke-linecap="round"/>
+      </g>
+    `;
+  }
+
+  function getSymbolSVG(sym) {
+    switch (sym) {
+      case 'fa':
+        return `<svg viewBox="0 0 80 100" aria-label="Fa">
+          <text x="40" y="53" text-anchor="middle" dominant-baseline="central" font-family="var(--font-cjk)" font-size="60" font-weight="900" fill="#188732" stroke="#0d4a1b" stroke-width="1">發</text>
+        </svg>`;
+      case 'zhong':
+        return `<svg viewBox="0 0 80 100" aria-label="Zhong">
+          <text x="40" y="53" text-anchor="middle" dominant-baseline="central" font-family="var(--font-cjk)" font-size="62" font-weight="900" fill="#c9211b" stroke="#6d0b08" stroke-width="1">中</text>
+        </svg>`;
+      case 'bai':
+        return `<svg viewBox="0 0 80 100" aria-label="Bingkai">
+          <rect x="13" y="13" width="54" height="74" rx="5" fill="#fffdf8" stroke="#2d3b9e" stroke-width="5"/>
+          <rect x="19" y="19" width="42" height="62" rx="2" fill="none" stroke="#6640b8" stroke-width="2" stroke-dasharray="6 3"/>
+          <path d="M13 24 L24 13 M67 24 L56 13 M13 76 L24 87 M67 76 L56 87" stroke="#2d3b9e" stroke-width="3.5" stroke-linecap="round"/>
+          <rect x="25" y="25" width="30" height="50" rx="1.5" fill="none" stroke="#3952ba" stroke-width="1.2"/>
+        </svg>`;
+      case 'ba':
+        return `<svg viewBox="0 0 80 100" aria-label="8 Wan">
+          <text x="40" y="31" text-anchor="middle" dominant-baseline="central" font-family="var(--font-cjk)" font-size="38" font-weight="900" fill="#23488a">八</text>
+          <text x="40" y="68" text-anchor="middle" dominant-baseline="central" font-family="var(--font-cjk)" font-size="40" font-weight="900" fill="#c7211b">萬</text>
+        </svg>`;
+      case 'dot5':
+        return `<svg viewBox="0 0 80 100" aria-label="5 Titik">
+          ${dotRing(21, 23, 12.5, '#1b7a38', '#4554b5')}
+          ${dotRing(59, 23, 12.5, '#5b399e', '#1b7a38')}
+          ${dotRing(40, 50, 13.5, '#c4261f', '#f0a61d')}
+          ${dotRing(21, 77, 12.5, '#5b399e', '#1b7a38')}
+          ${dotRing(59, 77, 12.5, '#1b7a38', '#4554b5')}
+        </svg>`;
+      case 'dot2':
+        return `<svg viewBox="0 0 80 100" aria-label="2 Titik">
+          ${dotRing(40, 29, 17, '#1b7a38', '#563e9e')}
+          ${dotRing(40, 71, 17, '#2e489e', '#1b7a38')}
+        </svg>`;
+      case 'bam5':
+        return `<svg viewBox="0 0 80 100" aria-label="5 Bambu">
+          ${bambooStick(21, 11, 34, '#248f38', '#d7f2c9')}
+          ${bambooStick(59, 11, 34, '#248f38', '#d7f2c9')}
+          ${bambooStick(40, 33, 34, '#c9241b', '#ffd9c2')}
+          ${bambooStick(21, 55, 34, '#248f38', '#d7f2c9')}
+          ${bambooStick(59, 55, 34, '#248f38', '#d7f2c9')}
+        </svg>`;
+      case 'bam2':
+        return `<svg viewBox="0 0 80 100" aria-label="2 Bambu">
+          ${bambooStick(40, 11, 34, '#248f38', '#d7f2c9')}
+          ${bambooStick(40, 55, 34, '#c9241b', '#ffd9c2')}
+        </svg>`;
+      case 'wild':
+        return `<svg viewBox="0 0 80 100" aria-label="WILD">
+          <defs>
+            <linearGradient id="ingotG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fff7ab"/>
+              <stop offset="48%" stop-color="#f5ba25"/>
+              <stop offset="100%" stop-color="#9e5d06"/>
+            </linearGradient>
+            <linearGradient id="wildBg" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#379124"/>
+              <stop offset="100%" stop-color="#174a0e"/>
+            </linearGradient>
+          </defs>
+          <rect x="6" y="7" width="68" height="86" rx="8" fill="url(#wildBg)" stroke="#ffd659" stroke-width="2.5"/>
+          <ellipse cx="40" cy="60" rx="27" ry="13" fill="url(#ingotG)" stroke="#7a4403" stroke-width="1.5"/>
+          <path d="M11 54 C20 68, 60 68, 69 54 L63 75 C50 86, 30 86, 17 75 Z" fill="url(#ingotG)" stroke="#7a4403" stroke-width="1.6"/>
+          <ellipse cx="40" cy="54" rx="14" ry="8" fill="#ffe76e" stroke="#a66408" stroke-width="1.2"/>
+          <text x="40" y="34" text-anchor="middle" dominant-baseline="central" font-family="Georgia, serif" font-size="22" font-weight="900" fill="#fff085" stroke="#5e2902" stroke-width="3.2" paint-order="stroke">WILD</text>
+        </svg>`;
+      case 'scatter':
+        return `<svg viewBox="0 0 80 100" aria-label="Scatter">
+          <defs>
+            <radialGradient id="scR" cx="50%" cy="35%" r="60%">
+              <stop offset="0%" stop-color="#ff5e3a"/>
+              <stop offset="70%" stop-color="#b51910"/>
+              <stop offset="100%" stop-color="#6e0b05"/>
+            </radialGradient>
+          </defs>
+          <circle cx="40" cy="50" r="34" fill="url(#scR)" stroke="#ffe066" stroke-width="3.5"/>
+          <circle cx="40" cy="50" r="28" fill="none" stroke="#ffcf54" stroke-width="1.2" stroke-dasharray="4 3"/>
+          <text x="40" y="51" text-anchor="middle" dominant-baseline="central" font-family="var(--font-cjk)" font-size="44" font-weight="900" fill="#ffe878" stroke="#5e0d05" stroke-width="2.6" paint-order="stroke">胡</text>
+        </svg>`;
+      default:
+        return '';
+    }
+  }
+
+  function renderSymbolMarkup(sym) {
+    const override = ASSET_OVERRIDE.symbols[sym];
+    if (override) return `<img src="${override}" alt="${sym}">`;
+    return getSymbolSVG(sym);
+  }
+
+  function populateCoins() {
+    const coinDefs = (cx, cy, r, rot, op) => `
+      <g transform="translate(${cx},${cy}) rotate(${rot})" opacity="${op}">
+        <circle r="${r}" fill="#c78b1e" stroke="#6b4206" stroke-width="1.1"/>
+        <circle r="${r * 0.86}" fill="#f5c647" stroke="#9e670b" stroke-width="0.9"/>
+        <rect x="${-r * 0.28}" y="${-r * 0.28}" width="${r * 0.56}" height="${r * 0.56}" rx="1" fill="#3b1b0a" stroke="#fff0a6" stroke-width="0.7"/>
+      </g>
+    `;
+    const topEl = document.getElementById('topCoins');
+    const botEl = document.getElementById('bottomCoins');
+    const topSeeds = [
+      [18, 62, 11, 15, 0.9], [46, 68, 9, -20, 0.85], [82, 66, 12, 30, 0.9],
+      [126, 70, 10, 10, 0.8], [186, 70, 9, -12, 0.75], [262, 69, 10, 22, 0.8],
+      [318, 65, 11, -18, 0.85], [358, 68, 13, 8, 0.92], [398, 64, 10, 28, 0.85], [426, 70, 9, -5, 0.8]
+    ];
+    topEl.innerHTML = topSeeds.map(c => coinDefs(...c)).join('');
+
+    const botSeeds = [
+      [12, 58, 14, 12, 0.9], [36, 44, 11, -24, 0.85], [58, 62, 16, 18, 0.95],
+      [88, 52, 12, -10, 0.88], [116, 65, 15, 25, 0.95], [148, 58, 11, -16, 0.82],
+      [174, 67, 14, 5, 0.9], [204, 64, 12, 35, 0.85], [238, 68, 13, -15, 0.9],
+      [268, 58, 11, 20, 0.85], [298, 65, 15, -22, 0.94], [326, 52, 12, 14, 0.86],
+      [352, 63, 16, -8, 0.96], [386, 55, 13, 28, 0.9], [412, 42, 11, -18, 0.85],
+      [428, 64, 14, 10, 0.92], [74, 69, 10, 40, 0.78], [190, 48, 9, 16, 0.6],
+      [252, 49, 9, -30, 0.55], [372, 68, 11, 20, 0.8]
+    ];
+    botEl.innerHTML = botSeeds.map(c => coinDefs(...c)).join('');
+  }
+
+  /* =====================================================================
+   * 4. AUDIO SYNTH (Web Audio API — Oriental BGM & SFX)
+   * ===================================================================== */
+  const Sound = (() => {
+    let ctx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+    let bgmAudio = null;
+    let bgmFailed = false;
+    let bgmPlaying = false;
+    const pentatonic = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63, 293.66, 329.63, 392.00];
+
+    function setBgmStatus(txt) {
+      const el = document.getElementById('bgmStatus');
+      if (el) el.textContent = txt;
+    }
+
+    function getBgmAudio() {
+      if (bgmAudio || bgmFailed) return bgmAudio;
+      const src = ASSET_OVERRIDE && ASSET_OVERRIDE.audio && ASSET_OVERRIDE.audio.bgm;
+      if (!src) return null;
+      const a = new Audio();
+      a.src = src;
+      a.loop = true;
+      a.preload = 'auto';
+      a.volume = Math.max(0, Math.min(1, typeof state.bgmVol === 'number' ? state.bgmVol : 0.7));
+      a.addEventListener('playing', () => {
+        bgmPlaying = true;
+        stopSynthBgm();
+        setBgmStatus('Status: memutar ' + src + ' (' + Math.round(a.volume * 100) + '%).');
+      });
+      a.addEventListener('pause', () => {
+        bgmPlaying = false;
+        if (!state.bgmOn) setBgmStatus('Status: musik dimatikan.');
+      });
+      a.addEventListener('error', () => {
+        bgmFailed = true;
+        bgmPlaying = false;
+        setBgmStatus('Status: ' + src + ' tidak ditemukan — memakai synth bawaan.');
+        if (state.bgmOn) startSynthBgm();
+      });
+      bgmAudio = a;
+      return bgmAudio;
+    }
+
+    function ensure() {
+      if (!ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) ctx = new AC();
+      }
+      if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
+      return ctx;
+    }
+
+    function tone(freq, dur, type = 'triangle', gain = 0.08, delay = 0) {
+      if (!state.sfxOn) return;
+      const c = ensure();
+      if (!c) return;
+      const t = c.currentTime + delay;
+      const o = c.createOscillator();
+      const g = c.createGain();
+      o.type = type;
+      o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.exponentialRampToValueAtTime(gain, t + 0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g);
+      g.connect(c.destination);
+      o.start(t);
+      o.stop(t + dur + 0.02);
+    }
+
+    function startSynthBgm() {
+      if (bgmTimer || !state.bgmOn) return;
+      bgmTimer = setInterval(() => {
+        if (!state.bgmOn || !ctx || ctx.state !== 'running') return;
+        const f = pentatonic[bgmStep % pentatonic.length];
+        bgmStep++;
+        const t = ctx.currentTime;
+        const o = ctx.createOscillator();
+        const g = ctx.createGain();
+        o.type = 'sine';
+        o.frequency.setValueAtTime(state.freeSpins > 0 ? f * 1.122 : f, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(0.022, t + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.52);
+        o.connect(g);
+        g.connect(ctx.destination);
+        o.start(t);
+        o.stop(t + 0.55);
+      }, 430);
+    }
+
+    function stopSynthBgm() {
+      if (bgmTimer) { clearInterval(bgmTimer); bgmTimer = null; }
+    }
+
+    function startBgm() {
+      if (!state.bgmOn || document.hidden) return;
+      const a = getBgmAudio();
+      if (a && !bgmFailed) {
+        a.volume = Math.max(0, Math.min(1, typeof state.bgmVol === 'number' ? state.bgmVol : 0.7));
+        if (a.paused) {
+          const p = a.play();
+          if (p && typeof p.then === 'function') {
+            p.then(() => {
+              bgmPlaying = true;
+              stopSynthBgm();
+              setBgmStatus('Status: memutar ' + ASSET_OVERRIDE.audio.bgm + ' (' + Math.round(a.volume * 100) + '%).');
+            }).catch(() => {
+              setBgmStatus('Status: ketuk layar sekali lagi untuk memutar ' + ASSET_OVERRIDE.audio.bgm + '.');
+            });
+          }
+        }
+        return;
+      }
+      startSynthBgm();
+    }
+
+    function stopBgm() {
+      stopSynthBgm();
+      if (bgmAudio) {
+        try { bgmAudio.pause(); } catch (_) {}
+      }
+      bgmPlaying = false;
+      setBgmStatus('Status: musik dimatikan.');
+    }
+
+    return {
+      unlock() { ensure(); if (state.bgmOn) startBgm(); },
+      setBgm(on) { if (on) { ensure(); startBgm(); } else stopBgm(); },
+      setBgmVol(v) {
+        const vol = Math.max(0, Math.min(1, v));
+        if (bgmAudio) bgmAudio.volume = vol;
+        if (bgmAudio && !bgmAudio.paused) {
+          setBgmStatus('Status: memutar ' + ASSET_OVERRIDE.audio.bgm + ' (' + Math.round(vol * 100) + '%).');
+        }
+      },
+      isBgmPlaying() { return bgmPlaying; },
+      click() { tone(620, 0.06, 'sine', 0.05); },
+      turbo() { tone(520, 0.08, 'sawtooth', 0.04, 0); tone(880, 0.11, 'triangle', 0.05, 0.04); },
+      spinStart() { tone(240, 0.09, 'triangle', 0.06); tone(320, 0.07, 'sine', 0.04, 0.04); },
+      reelStop(col) { tone(190 + col * 24, 0.085, 'square', 0.045); tone(480 + col * 30, 0.05, 'triangle', 0.04); },
+      win(step = 0) {
+        const base = 440 * Math.pow(1.12, Math.min(step, 5));
+        tone(base, 0.18, 'triangle', 0.07, 0);
+        tone(base * 1.25, 0.22, 'triangle', 0.07, 0.08);
+        tone(base * 1.5, 0.3, 'sine', 0.08, 0.16);
+      },
+      wildTransform() {
+        tone(740, 0.14, 'sine', 0.07, 0);
+        tone(1108, 0.22, 'triangle', 0.07, 0.07);
+      },
+      scatterHit() {
+        [523, 659, 784, 1046].forEach((f, i) => tone(f, 0.35, 'triangle', 0.08, i * 0.09));
+      }
+    };
+  })();
+
+  /* =====================================================================
+   * 5. STATE & PERSISTENCE
+   * ===================================================================== */
+  const state = {
+    balance: 431,
+    betIdx: 0,
+    lastWin: 0,
+    turbo: false,
+    autoLeft: 0, // 0 off, -1 infinite, >0 count
+    busy: false,
+    freeSpins: 0,
+    freeSpinTotalWin: 0,
+    multIdx: 0,
+    rtpBias: 100, // 40..200 (%)
+    forceNext: 'none', // none | combo | gold | scatter
+    bgmOn: true,
+    bgmVol: 0.7,
+    sfxOn: true,
+    grid: [],
+    peekTop: [],
+    peekBot: []
+  };
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (typeof d.balance === 'number' && d.balance >= 0) state.balance = Math.floor(d.balance);
+      if (typeof d.betIdx === 'number' && d.betIdx >= 0 && d.betIdx < BET_STEPS.length) state.betIdx = d.betIdx;
+      if (typeof d.turbo === 'boolean') state.turbo = d.turbo;
+      if (typeof d.rtpBias === 'number') state.rtpBias = d.rtpBias;
+      if (typeof d.bgmOn === 'boolean') state.bgmOn = d.bgmOn;
+      if (typeof d.bgmVol === 'number' && d.bgmVol >= 0 && d.bgmVol <= 1) state.bgmVol = d.bgmVol;
+      if (typeof d.sfxOn === 'boolean') state.sfxOn = d.sfxOn;
+    } catch (_) {}
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify({
+        balance: state.balance,
+        betIdx: state.betIdx,
+        turbo: state.turbo,
+        rtpBias: state.rtpBias,
+        bgmOn: state.bgmOn,
+        bgmVol: state.bgmVol,
+        sfxOn: state.sfxOn
+      }));
+    } catch (_) {}
+  }
+
+  /* =====================================================================
+   * 6. DOM & HELPER UTILS
+   * ===================================================================== */
+  const $ = id => document.getElementById(id);
+  const cabinetEl = $('cabinet');
+  const boardFrameEl = $('boardFrame');
+  const reelCols = Array.from(document.querySelectorAll('.reel-col'));
+  const multItems = Array.from(document.querySelectorAll('.mult-item'));
+  const marqueeWrap = $('marqueeWrap');
+  const marqueeWinEl = $('marqueeWin');
+  const winBannerFloat = $('winBannerFloat');
+  const winBannerTag = $('winBannerTag');
+  const winBannerNum = $('winBannerNum');
+  const toastEl = $('toast');
+
+  const fmt = n => Math.floor(n).toLocaleString('en-US');
+  const sleep = ms => new Promise(res => setTimeout(res, ms));
+  const currentBet = () => BET_STEPS[state.betIdx];
+  const currentMultArr = () => (state.freeSpins > 0 ? FS_MULTS : BASE_MULTS);
+  let uidCounter = 1;
+  let toastTimer = null;
+
+  function showToast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), 1800);
+  }
+
+  function cellHeightPx() {
+    const h = boardFrameEl.clientHeight - 8;
+    // Slightly tall grid shows subtle sliver of top/bottom peek tiles like video frame 00:00
+    return Math.max(54, (h - 24) / ROWS);
+  }
+
+  function rowTopPx(rowIdx) {
+    const ch = cellHeightPx();
+    const topPeek = 12;
+    return topPeek + rowIdx * ch;
+  }
+
+  /* =====================================================================
+   * 7. GENERATOR UBIN & PAPAN AWAL (COCOK DENGAN FRAME 00:00)
+   * ===================================================================== */
+  function weightedRegular() {
+    let total = 0;
+    for (const s of REGULAR_SYMS) total += SYMBOL_META[s].weight;
+    let r = Math.random() * total;
+    for (const s of REGULAR_SYMS) {
+      r -= SYMBOL_META[s].weight;
+      if (r <= 0) return s;
+    }
+    return 'dot2';
+  }
+
+  function makeCell(symbol, gold = false) {
+    return { id: uidCounter++, symbol, gold: !!gold };
+  }
+
+  function randomCell(col, allowScatter = true) {
+    // Peluang scatter kecil alami; sedikit naik saat RTP bias tinggi
+    const scChance = allowScatter ? (0.018 + (state.rtpBias - 100) * 0.00012) : 0;
+    if (allowScatter && Math.random() < Math.max(0.008, scChance)) {
+      return makeCell('scatter', false);
+    }
+    // Peluang ubin emas hanya di kolom 2, 3, 4 (index 1, 2, 3)
+    const sym = weightedRegular();
+    const canGold = col >= 1 && col <= 3;
+    const goldChance = canGold ? SYMBOL_META[sym].goldW * (state.rtpBias / 100) : 0;
+    return makeCell(sym, canGold && Math.random() < Math.min(0.45, goldChance));
+  }
+
+  function initOpeningBoard() {
+    // Meniru susunan frame 00:00 dari video gameplay
+    const preset = [
+      [['dot2', 0], ['dot5', 0], ['dot5', 0], ['dot2', 0]],
+      [['fa', 0],   ['zhong', 1], ['scatter', 0], ['ba', 0]],
+      [['wild', 0], ['dot2', 0], ['dot2', 0], ['wild', 0]],
+      [['fa', 0],   ['scatter', 0], ['bai', 1], ['ba', 0]],
+      [['dot2', 0], ['dot5', 0], ['dot5', 0], ['dot5', 0]]
+    ];
+    state.grid = preset.map(col => col.map(([s, g]) => makeCell(s, g === 1)));
+    state.peekTop = [makeCell('dot2'), makeCell('ba'), makeCell('ba'), makeCell('bai'), makeCell('dot5')];
+    state.peekBot = [makeCell('dot5'), makeCell('bam2'), makeCell('dot5'), makeCell('bam2'), makeCell('bam5')];
+  }
+
+  function generateSpinGrid(mode = 'none', isFree = false) {
+    const grid = [];
+    for (let c = 0; c < COLS; c++) {
+      const col = [];
+      let colHasScatter = false;
+      for (let r = 0; r < ROWS; r++) {
+        const cell = randomCell(c, !colHasScatter);
+        if (cell.symbol === 'scatter') colHasScatter = true;
+        col.push(cell);
+      }
+      grid.push(col);
+    }
+
+    // Pengaturan bias RTP sederhana: saat RTP tinggi atau Free Spins, dorong kecocokan organik
+    const boostProb = Math.min(0.65, Math.max(0, (state.rtpBias - 80) * 0.004 + (isFree ? 0.16 : 0)));
+    if (mode === 'none' && Math.random() < boostProb) {
+      const target = REGULAR_SYMS[Math.floor(Math.random() * REGULAR_SYMS.length)];
+      const len = Math.random() < 0.25 ? 4 : 3;
+      for (let c = 0; c < len; c++) {
+        const r = Math.floor(Math.random() * ROWS);
+        if (grid[c][r].symbol !== 'scatter') {
+          grid[c][r] = makeCell(target, c >= 1 && c <= 3 && Math.random() < 0.35);
+        }
+      }
+    }
+
+    if (mode === 'combo') {
+      grid[0][1] = makeCell('fa', false);
+      grid[1][2] = makeCell('fa', false);
+      grid[2][0] = makeCell('fa', false);
+      grid[3][1] = makeCell('fa', false);
+      grid[0][0] = makeCell('dot5', false);
+      grid[1][0] = makeCell('dot5', false);
+      grid[2][2] = makeCell('dot5', false);
+    } else if (mode === 'gold') {
+      grid[0][1] = makeCell('zhong', false);
+      grid[1][1] = makeCell('zhong', true);
+      grid[2][2] = makeCell('zhong', true);
+      grid[3][1] = makeCell('ba', false);
+      grid[0][2] = makeCell('ba', false);
+      grid[1][3] = makeCell('ba', false);
+      grid[2][3] = makeCell('ba', true);
+    } else if (mode === 'scatter') {
+      const picks = [[0, 2], [2, 1], [4, 2]];
+      // Pastikan hanya ada 3 scatter agar deterministik
+      for (let c = 0; c < COLS; c++) {
+        for (let r = 0; r < ROWS; r++) {
+          if (grid[c][r].symbol === 'scatter') grid[c][r] = makeCell('ba', false);
+        }
+      }
+      for (const [c, r] of picks) grid[c][r] = makeCell('scatter', false);
+    }
+
+    return grid;
+  }
+
+  /* =====================================================================
+   * 8. RENDER PAPAN & ANIMASI DOM
+   * ===================================================================== */
+  function createTileElement(cell, topPx, heightPx, extraClass = '') {
+    const slot = document.createElement('div');
+    slot.className = 'tile-slot' + (extraClass ? ' ' + extraClass : '');
+    slot.dataset.id = String(cell.id);
+    slot.style.top = topPx + 'px';
+    slot.style.height = heightPx + 'px';
+
+    const tile = document.createElement('div');
+    tile.className = 'tile'
+      + (cell.gold ? ' gold' : '')
+      + (cell.symbol === 'wild' ? ' wild-tile' : '')
+      + (cell.symbol === 'scatter' ? ' scatter-tile' : '');
+    tile.innerHTML = renderSymbolMarkup(cell.symbol);
+    slot.appendChild(tile);
+    return slot;
+  }
+
+  function renderBoardFull() {
+    const ch = cellHeightPx();
+    reelCols.forEach((colEl, c) => {
+      const track = colEl.querySelector('.reel-track');
+      track.style.transform = '';
+      track.innerHTML = '';
+
+      // Top peek tile
+      track.appendChild(createTileElement(state.peekTop[c], rowTopPx(-1), ch, 'no-trans'));
+      // Main 4 visible rows
+      for (let r = 0; r < ROWS; r++) {
+        track.appendChild(createTileElement(state.grid[c][r], rowTopPx(r), ch, 'no-trans'));
+      }
+      // Bottom peek tile
+      track.appendChild(createTileElement(state.peekBot[c], rowTopPx(ROWS), ch, 'no-trans'));
+    });
+  }
+
+  function updateUI() {
+    $('statBalance').textContent = fmt(state.balance);
+    $('statBet').textContent = fmt(currentBet());
+    $('statWin').textContent = fmt(state.lastWin);
+
+    const turboBtn = $('turboBtn');
+    turboBtn.classList.toggle('active-glow', state.turbo);
+    $('turboLbl').textContent = state.turbo ? 'TURBO' : 'OFF';
+
+    const autoBtn = $('autoBtn');
+    const autoOn = state.autoLeft !== 0;
+    autoBtn.classList.toggle('active-glow', autoOn);
+    $('autoLbl').textContent = state.autoLeft === -1 ? 'STOP' : (state.autoLeft > 0 ? String(state.autoLeft) : 'AUTO');
+
+    cabinetEl.classList.toggle('free-spin', state.freeSpins > 0);
+    $('fsTopLeft').textContent = String(state.freeSpins);
+    $('spinFsCount').textContent = String(state.freeSpins);
+
+    const multArr = currentMultArr();
+    multItems.forEach((el, i) => {
+      el.textContent = 'x' + multArr[i];
+      el.classList.toggle('active', i === state.multIdx);
+    });
+
+    const lockBet = state.busy || state.freeSpins > 0 || state.autoLeft !== 0;
+    $('betMinusBtn').disabled = lockBet || state.betIdx === 0;
+    $('betPlusBtn').disabled = lockBet || state.betIdx === BET_STEPS.length - 1;
+    $('buyOpenBtn').disabled = lockBet;
+    $('spinBtn').disabled = state.busy && state.freeSpins === 0;
+
+  }
+
+  function updateBuyModal() {
+    const bet = currentBet();
+    const price = bet * BUY_MULTIPLIER;
+    $('buyBetText').textContent = fmt(bet);
+    $('buyPriceText').textContent = fmt(price);
+    $('buyMinusBtn').disabled = state.betIdx === 0;
+    $('buyPlusBtn').disabled = state.betIdx === BET_STEPS.length - 1;
+    $('buyConfirmBtn').disabled = state.balance < price;
+  }
+
+  /* =====================================================================
+   * 9. EVALUATOR 1024 WAYS
+   * ===================================================================== */
+  function evaluateWins(grid, bet, multValue) {
+    const wins = [];
+    const winCells = new Set();
+    let totalWin = 0;
+
+    for (const sym of REGULAR_SYMS) {
+      let ways = 1;
+      let length = 0;
+      const perColPos = [];
+
+      for (let c = 0; c < COLS; c++) {
+        const matches = [];
+        for (let r = 0; r < ROWS; r++) {
+          const s = grid[c][r].symbol;
+          if (s === sym || s === 'wild') matches.push([c, r]);
+        }
+        if (matches.length === 0) break;
+        ways *= matches.length;
+        length++;
+        perColPos.push(matches);
+      }
+
+      if (length >= 3) {
+        const basePay = SYMBOL_META[sym].pay[length];
+        const amount = Math.max(1, Math.round(basePay * (bet / 20) * ways * multValue));
+        totalWin += amount;
+        wins.push({ sym, length, ways, amount });
+        for (const colMatches of perColPos) {
+          for (const [c, r] of colMatches) winCells.add(`${c},${r}`);
+        }
+      }
+    }
+
+    return { totalWin, wins, winCells };
+  }
+
+  function countScatters(grid) {
+    const list = [];
+    for (let c = 0; c < COLS; c++) {
+      for (let r = 0; r < ROWS; r++) {
+        if (grid[c][r].symbol === 'scatter') list.push([c, r]);
+      }
+    }
+    return list;
+  }
+
+  /* =====================================================================
+   * 10. ANIMASI PUTARAN, CASCADE, GOLD->WILD & FREE SPINS
+   * ===================================================================== */
+  async function animateReelSpinAndLand(newGrid) {
+    const ch = cellHeightPx();
+    const spinMs = state.turbo ? 150 : 380;
+    const staggerMs = state.turbo ? 55 : 135;
+
+    const tasks = reelCols.map((colEl, c) => (async () => {
+      const track = colEl.querySelector('.reel-track');
+      colEl.classList.add('spinning');
+
+      // Bangun strip guliran cepat: hasil baru di atas + acak tengah + ubin lama di bawah
+      const stripLen = state.turbo ? 7 : 12;
+      const oldPeekTop = state.peekTop[c];
+      const oldCol = state.grid[c];
+      const newPeekTop = randomCell(c, false);
+      const newPeekBot = randomCell(c, false);
+      state.peekTop[c] = newPeekTop;
+      state.peekBot[c] = newPeekBot;
+
+      track.innerHTML = '';
+      track.style.transition = 'none';
+
+      // Urutan vertikal dari atas ke bawah: [newPeekTop, new0..3, filler..., old0..3]
+      const items = [newPeekTop, ...newGrid[c]];
+      for (let i = 0; i < stripLen; i++) items.push(randomCell(c, false));
+      items.push(...oldCol);
+
+      const startOffsetIdx = items.length - ROWS;
+      items.forEach((cell, idx) => {
+        track.appendChild(createTileElement(cell, rowTopPx(idx), ch, 'no-trans'));
+      });
+      track.style.transform = `translateY(${-startOffsetIdx * ch}px)`;
+      track.getBoundingClientRect(); // force layout
+
+      const dur = spinMs + c * staggerMs;
+      track.style.transition = `transform ${dur}ms cubic-bezier(0.18, 0.9, 0.24, 1.03)`;
+      track.style.transform = 'translateY(0px)';
+
+      await sleep(dur);
+      colEl.classList.remove('spinning');
+      Sound.reelStop(c);
+
+      // Bersihkan track ke 6 node (peekTop + 4 visible + peekBot) agar cascade rapi
+      track.style.transition = 'none';
+      track.style.transform = '';
+      track.innerHTML = '';
+      track.appendChild(createTileElement(newPeekTop, rowTopPx(-1), ch, 'no-trans'));
+      for (let r = 0; r < ROWS; r++) {
+        track.appendChild(createTileElement(newGrid[c][r], rowTopPx(r), ch, 'no-trans'));
+      }
+      track.appendChild(createTileElement(newPeekBot, rowTopPx(ROWS), ch, 'no-trans'));
+    })());
+
+    await Promise.all(tasks);
+    state.grid = newGrid;
+  }
+
+  function findSlotEl(col, cellId) {
+    const track = reelCols[col].querySelector('.reel-track');
+    return track.querySelector(`[data-id="${cellId}"]`);
+  }
+
+  async function runCascades(bet) {
+    let spinWinTotal = 0;
+    let cascadeStep = 0;
+
+    while (true) {
+      const multVal = currentMultArr()[state.multIdx];
+      const res = evaluateWins(state.grid, bet, multVal);
+      if (res.winCells.size === 0) break;
+
+      cascadeStep++;
+      spinWinTotal += res.totalWin;
+      state.lastWin = spinWinTotal;
+      state.balance += res.totalWin;
+      updateUI();
+      saveState();
+
+      // Sorot ubin pemenang
+      let hasGoldWin = false;
+      res.winCells.forEach(key => {
+        const [c, r] = key.split(',').map(Number);
+        const cell = state.grid[c][r];
+        if (cell.gold) hasGoldWin = true;
+        const el = findSlotEl(c, cell.id);
+        if (el) el.classList.add('win-pulse');
+      });
+
+      Sound.win(cascadeStep - 1);
+      marqueeWrap.classList.add('has-win');
+      marqueeWinEl.textContent = `MENANG ${fmt(res.totalWin)} (x${multVal})`;
+      winBannerTag.textContent = `COMBO ${cascadeStep} • x${multVal}`;
+      winBannerNum.textContent = fmt(res.totalWin);
+      winBannerFloat.classList.add('show');
+
+      await sleep(state.turbo ? 320 : 620);
+      winBannerFloat.classList.remove('show');
+
+      // Hancurkan ubin biasa, ubah ubin emas -> WILD
+      const toRemove = new Map(); // col -> Set(row)
+      res.winCells.forEach(key => {
+        const [c, r] = key.split(',').map(Number);
+        const cell = state.grid[c][r];
+        const el = findSlotEl(c, cell.id);
+        if (cell.gold) {
+          cell.gold = false;
+          cell.symbol = 'wild';
+          if (el) {
+            el.classList.remove('win-pulse');
+            el.classList.add('gold-flip');
+            const tileDiv = el.querySelector('.tile');
+            if (tileDiv) {
+              tileDiv.className = 'tile wild-tile';
+              tileDiv.innerHTML = renderSymbolMarkup('wild');
+            }
+          }
+        } else {
+          if (!toRemove.has(c)) toRemove.set(c, new Set());
+          toRemove.get(c).add(r);
+          if (el) {
+            el.classList.remove('win-pulse');
+            el.classList.add('shatter');
+          }
+        }
+      });
+
+      if (hasGoldWin) Sound.wildTransform();
+      await sleep(state.turbo ? 190 : 310);
+
+      // Jatuhkan ubin & isi dari atas per kolom
+      const ch = cellHeightPx();
+      for (let c = 0; c < COLS; c++) {
+        const remSet = toRemove.get(c);
+        if (!remSet || remSet.size === 0) continue;
+
+        const track = reelCols[c].querySelector('.reel-track');
+        remSet.forEach(r => {
+          const oldEl = findSlotEl(c, state.grid[c][r].id);
+          if (oldEl) oldEl.remove();
+        });
+
+        const survivors = [];
+        for (let r = 0; r < ROWS; r++) {
+          if (!remSet.has(r)) survivors.push(state.grid[c][r]);
+        }
+
+        const missing = ROWS - survivors.length;
+        const fresh = [];
+        for (let i = 0; i < missing; i++) {
+          const nc = randomCell(c, true);
+          fresh.push(nc);
+          const newEl = createTileElement(nc, rowTopPx(i - missing - 0.35), ch, 'no-trans');
+          track.appendChild(newEl);
+        }
+
+        const nextCol = [...fresh, ...survivors];
+        state.grid[c] = nextCol;
+
+        // Trigger reflow lalu animasi jatuh ke posisi akhir
+        track.getBoundingClientRect();
+        nextCol.forEach((cell, r) => {
+          const el = findSlotEl(c, cell.id);
+          if (el) {
+            el.classList.remove('no-trans', 'gold-flip');
+            el.style.top = rowTopPx(r) + 'px';
+          }
+        });
+      }
+
+      await sleep(state.turbo ? 170 : 300);
+
+      // Naikkan pengali untuk cascade berikutnya (x1->x2->x3->x5 atau x2->x4->x6->x10)
+      if (state.multIdx < 3) state.multIdx++;
+      updateUI();
+    }
+
+    return spinWinTotal;
+  }
+
+  function showFsBanner(title, num, desc, btnText) {
+    return new Promise(resolve => {
+      $('fsBannerTitle').textContent = title;
+      $('fsBannerNum').textContent = num;
+      $('fsBannerDesc').textContent = desc;
+      $('fsBannerBtn').textContent = btnText;
+      $('fsBannerModal').classList.add('open');
+
+      const btn = $('fsBannerBtn');
+      const handler = () => {
+        btn.removeEventListener('click', handler);
+        $('fsBannerModal').classList.remove('open');
+        Sound.click();
+        resolve();
+      };
+      btn.addEventListener('click', handler);
+    });
+  }
+
+  async function performSpin(opts = {}) {
+    if (state.busy) return;
+    Sound.unlock();
+
+    const isFree = state.freeSpins > 0;
+    const bet = currentBet();
+
+    if (!isFree && !opts.paidByBuy) {
+      if (state.balance < bet) {
+        state.autoLeft = 0;
+        showToast('Saldo tidak cukup. Tambah koin demo di Menu.');
+        updateUI();
+        return;
+      }
+      state.balance -= bet;
+    }
+
+    state.busy = true;
+    state.lastWin = 0;
+    state.multIdx = 0;
+    marqueeWrap.classList.remove('has-win');
+    $('spinBtn').classList.add('spinning');
+    if (isFree) state.freeSpins--;
+
+    const mode = opts.forceMode || state.forceNext;
+    if (!opts.forceMode && state.forceNext !== 'none') state.forceNext = 'none';
+
+    updateUI();
+    Sound.spinStart();
+
+    const newGrid = generateSpinGrid(mode, isFree);
+    await animateReelSpinAndLand(newGrid);
+
+    const spinWin = await runCascades(bet);
+    if (isFree) state.freeSpinTotalWin += spinWin;
+
+    // Cek Scatter setelah cascade selesai
+    const scatters = countScatters(state.grid);
+    if (scatters.length >= 3) {
+      scatters.forEach(([c, r]) => {
+        const el = findSlotEl(c, state.grid[c][r].id);
+        if (el) el.classList.add('scatter-pulse');
+      });
+      Sound.scatterHit();
+      await sleep(state.turbo ? 500 : 950);
+
+      const awarded = 12 + (scatters.length - 3) * 2;
+      const wasInFree = isFree;
+      state.freeSpins += awarded;
+      if (!wasInFree) state.freeSpinTotalWin = 0;
+      scatters.forEach(([c, r]) => {
+        const el = findSlotEl(c, state.grid[c][r].id);
+        if (el) el.classList.remove('scatter-pulse');
+      });
+      updateUI();
+      await showFsBanner(
+        wasInFree ? 'RETRIGGER!' : 'FREE SPINS!',
+        `+${awarded}`,
+        wasInFree ? 'Putaran gratis ditambahkan.' : 'Pengali naik menjadi x2, x4, x6, x10.',
+        'Mulai'
+      );
+    }
+
+    // Jika Free Spins baru selesai total
+    if (isFree && state.freeSpins === 0) {
+      await showFsBanner(
+        'FREE SPINS SELESAI',
+        fmt(state.freeSpinTotalWin),
+        'Total kemenangan putaran gratis telah ditambahkan ke saldo.',
+        'Lanjut'
+      );
+      state.freeSpinTotalWin = 0;
+      state.multIdx = 0;
+    }
+
+    $('spinBtn').classList.remove('spinning');
+    state.busy = false;
+    saveState();
+    updateUI();
+
+    // Lanjut otomatis jika masih dalam Free Spins atau Auto Spin
+    if (state.freeSpins > 0) {
+      await sleep(state.turbo ? 160 : 400);
+      performSpin();
+    } else if (state.autoLeft !== 0) {
+      if (state.balance < currentBet()) {
+        state.autoLeft = 0;
+        showToast('Auto Spin berhenti — saldo tidak cukup.');
+        updateUI();
+        return;
+      }
+      if (state.autoLeft > 0) state.autoLeft--;
+      updateUI();
+      await sleep(state.turbo ? 180 : 420);
+      if (state.autoLeft !== 0 || opts.wasLastAuto) {
+        performSpin();
+      }
+    }
+  }
+
+  /* =====================================================================
+   * 11. PAYTABLE & EVENT LISTENERS
+   * ===================================================================== */
+  function buildPaytable() {
+    const grid = $('payGrid');
+    grid.innerHTML = REGULAR_SYMS.map(sym => {
+      const m = SYMBOL_META[sym];
+      return `
+        <div class="pay-card">
+          <div class="pay-tile-mini">${renderSymbolMarkup(sym)}</div>
+          <div class="pay-vals">
+            <strong>${m.name}</strong>
+            5x: ${m.pay[5]} &bull; 4x: ${m.pay[4]}<br>
+            3x: ${m.pay[3]}
+          </div>
+        </div>
+      `;
+    }).join('') + `
+      <div class="pay-card">
+        <div class="pay-tile-mini" style="background:#1c520d;">${renderSymbolMarkup('wild')}</div>
+        <div class="pay-vals"><strong>WILD</strong>Mengganti semua ubin kecuali Scatter.</div>
+      </div>
+      <div class="pay-card">
+        <div class="pay-tile-mini" style="background:#f5d89a;">${renderSymbolMarkup('scatter')}</div>
+        <div class="pay-vals"><strong>Scatter (胡)</strong>3+ memicu 12 Free Spins (+2 per ekstra).</div>
+      </div>
+    `;
+  }
+
+  function wireEvents() {
+    $('spinBtn').addEventListener('click', () => {
+      if (state.busy) return;
+      performSpin();
+    });
+
+    $('turboBtn').addEventListener('click', () => {
+      Sound.unlock();
+      state.turbo = !state.turbo;
+      Sound.turbo();
+      saveState();
+      updateUI();
+    });
+
+    $('betMinusBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.betIdx > 0) { state.betIdx--; saveState(); updateUI(); }
+    });
+
+    $('betPlusBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.betIdx < BET_STEPS.length - 1) { state.betIdx++; saveState(); updateUI(); }
+    });
+
+    $('autoBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.autoLeft !== 0) {
+        state.autoLeft = 0;
+        showToast('Auto Spin dihentikan.');
+        updateUI();
+      } else {
+        $('autoModal').classList.add('open');
+      }
+    });
+
+    document.querySelectorAll('[data-auto]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.click();
+        const val = Number(btn.dataset.auto);
+        $('autoModal').classList.remove('open');
+        if (state.balance < currentBet() && state.freeSpins === 0) {
+          showToast('Saldo tidak cukup untuk Auto Spin.');
+          return;
+        }
+        state.autoLeft = val === -1 ? -1 : val - 1;
+        updateUI();
+        performSpin({ wasLastAuto: val === 1 });
+      });
+    });
+
+    // BUY FREE GAME modal
+    $('buyOpenBtn').addEventListener('click', () => {
+      Sound.click();
+      updateBuyModal();
+      $('buyModal').classList.add('open');
+    });
+    $('buyCloseBtn').addEventListener('click', () => {
+      Sound.click();
+      $('buyModal').classList.remove('open');
+    });
+    $('buyMinusBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.betIdx > 0) { state.betIdx--; saveState(); updateUI(); updateBuyModal(); }
+    });
+    $('buyPlusBtn').addEventListener('click', () => {
+      Sound.click();
+      if (state.betIdx < BET_STEPS.length - 1) { state.betIdx++; saveState(); updateUI(); updateBuyModal(); }
+    });
+    $('buyConfirmBtn').addEventListener('click', () => {
+      const price = currentBet() * BUY_MULTIPLIER;
+      if (state.balance < price || state.busy) return;
+      Sound.click();
+      state.balance -= price;
+      $('buyModal').classList.remove('open');
+      saveState();
+      updateUI();
+      performSpin({ paidByBuy: true, forceMode: 'scatter' });
+    });
+
+    // Menu & Info Modals
+    $('menuBtn').addEventListener('click', () => {
+      saveState();
+      Sound.setBgm(false);
+      window.location.href = 'index.html';
+    });
+    $('infoBtn').addEventListener('click', () => {
+      Sound.click();
+      $('infoModal').classList.add('open');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        Sound.click();
+        $(btn.dataset.close).classList.remove('open');
+      });
+    });
+
+    document.querySelectorAll('.modal-backdrop').forEach(bd => {
+      bd.addEventListener('click', e => {
+        if (e.target === bd && bd.id !== 'fsBannerModal') {
+          Sound.click();
+          bd.classList.remove('open');
+        }
+      });
+    });
+
+    window.addEventListener('resize', () => {
+      if (!state.busy) renderBoardFull();
+    });
+
+    // Unlock Web Audio on first tap
+    const tryUnlockAudio = () => {
+      if (state.bgmOn && !Sound.isBgmPlaying()) Sound.unlock();
+    };
+    document.body.addEventListener('pointerdown', tryUnlockAudio);
+    document.body.addEventListener('click', tryUnlockAudio);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) Sound.setBgm(false);
+      else if (state.bgmOn) Sound.unlock();
+    });
+    window.addEventListener('pagehide', () => { saveState(); Sound.setBgm(false); });
+  }
+
+  /* =====================================================================
+   * 12. BOOT
+   * ===================================================================== */
+  loadState();
+  populateCoins();
+  initOpeningBoard();
+  buildPaytable();
+  wireEvents();
+  updateUI();
+  requestAnimationFrame(() => renderBoardFull());
+})();
+</script>
+</body>
+</html>
